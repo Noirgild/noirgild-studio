@@ -57,7 +57,7 @@ export function Included() {
               ))}
             </ul>
             <div className="flex items-center justify-between border-t border-line bg-paper/70 px-4 py-3 text-[13px]">
-              <span className="text-leaf">✓ First concepts within 3 days of your brief</span>
+              <span className="text-leaf">✓ First concepts within 3 days of payment and your brief</span>
               <span className="text-muted">Yours once paid</span>
             </div>
           </div>

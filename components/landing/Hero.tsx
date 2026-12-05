@@ -16,7 +16,7 @@ export function Hero() {
       <div className="blob right-[-8%] top-[5%] h-[620px] w-[620px] bg-lime/50" />
       <div className="blob right-[25%] top-[35%] h-[380px] w-[380px] bg-leaf/25" />
 
-      <div className="relative mx-auto max-w-[1400px] px-5 pb-10 pt-14 md:px-10 md:pt-20">
+      <div className="relative mx-auto max-w-[1400px] px-5 pb-10 pt-8 sm:pt-14 md:px-10 md:pt-20">
         {site.stats.rating && site.stats.reviewCount ? (
           <div className="inline-flex items-center gap-3 rounded-full border border-white bg-white/80 px-4 py-2 shadow-card backdrop-blur">
             <span className="text-[16px] tracking-[0.15em]">★★★★★</span>
@@ -31,16 +31,19 @@ export function Hero() {
           </div>
         )}
 
-        <h1 className="mt-8 max-w-[1200px] text-[54px] font-medium leading-[0.98] tracking-tightest text-ink sm:text-[76px] lg:text-[112px]">
+        <h1 className="mt-5 max-w-[1200px] text-[42px] font-medium leading-[0.98] sm:mt-8 tracking-tightest text-ink sm:text-[76px] lg:text-[112px]">
           Distinctive brands. <span className="text-gradient">Timeless design.</span>
         </h1>
 
-        <div className="mt-12 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <p className="max-w-[640px] text-[19px] leading-relaxed text-ink md:text-[22px]">
-            Professional logo design and visual identity for ambitious businesses. Build a brand that stands out, inspires confidence, and makes a lasting impression. First concepts within 3 days of your completed brief, from {fromPrice}.
-          </p>
-          <div className="flex flex-col items-start gap-5 lg:items-end">
-            <div className="flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-col gap-6 sm:mt-12 sm:gap-10 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-[640px] text-[17px] leading-relaxed text-ink sm:text-[19px] md:text-[22px]">
+            <p>Custom logo design and visual identity for ambitious businesses. Build a brand that stands out and inspires confidence.</p>
+            <p className="mt-3 text-[15px] text-muted sm:text-[17px] md:text-[18px]">
+              First concepts within 3 days of payment confirmation and receipt of your completed brief. Packages from {fromPrice}.
+            </p>
+          </div>
+          <div className="flex flex-col items-stretch gap-5 sm:items-start lg:items-end">
+            <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap [&>*]:justify-center">
               <DarkButton href="#pricing" size="lg">
                 Compare packages
               </DarkButton>
@@ -52,7 +55,13 @@ export function Hero() {
               {proof.map((p) => (
                 <li key={p} className="flex items-center gap-1.5">
                   <Check className="h-4 w-4 text-leaf" />
-                  {p}
+                  {p === "Money-back guarantee" ? (
+                    <a href="/refund-policy" className="underline decoration-ink/25 underline-offset-4 hover:decoration-ink">
+                      {p}
+                    </a>
+                  ) : (
+                    p
+                  )}
                 </li>
               ))}
             </ul>
@@ -93,7 +102,7 @@ function Showcase() {
             </span>
             <span className="leading-tight">
               <span className="block text-[14px] font-medium md:text-[15px]">First concepts delivered</span>
-              <span className="block text-[13px] font-medium text-muted md:text-[14px]">within 3 days of your brief</span>
+              <span className="block text-[13px] font-medium text-muted md:text-[14px]">within 3 days of payment and your brief</span>
             </span>
           </div>
         </div>

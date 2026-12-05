@@ -29,7 +29,7 @@ export function Compare() {
       name: site.brandName,
       price: `From ${fromPrice}`,
       best: true,
-      rows: ["First concepts within 3 days of your brief", "Selected partner designers + a project manager", "An original logo, or a full brand identity", "Revisions included", "Money-back guarantee"],
+      rows: ["First concepts within 3 days of payment and your completed brief", "Selected partner designers + a project manager", "An original logo, or a full brand identity", "Revisions included", "Money-back guarantee"],
     },
     {
       name: "Traditional agency",
@@ -149,7 +149,7 @@ export function Pricing({ spots }: { spots: number | null }) {
                 )}
                 <p className="flex items-center justify-center gap-1.5">
                   <Shield className="h-4 w-4" />
-                  <Link href="/refund-policy" className="underline-offset-2 hover:underline">
+                  <Link href="/refund-policy" className="underline decoration-ink/25 underline-offset-4 hover:decoration-ink">
                     Money-back guarantee
                   </Link>
                 </p>
@@ -309,7 +309,7 @@ export function Promises() {
 export function Process() {
   const steps = [
     ["Tell us about your business", "Fill in a guided brief in 5 minutes: your business, your audience, the brands you love. No call needed."],
-    ["Get your first concepts", "We study your market and your competitors, then deliver your first concepts within 3 days of receiving your completed brief."],
+    ["Get your first concepts", "We study your market and your competitors, then deliver your first concepts within 3 days of payment confirmation and receipt of your completed brief."],
     ["Refine, approve, launch", "Request changes with the revisions included in your package. Once approved, your final files are ready in your account."],
   ];
   return (
@@ -365,7 +365,7 @@ export function Reviews() {
 export function Faq() {
   const qa: [string, string][] = [
     ["Is my payment secure?", "Yes. Payments are processed securely by Stripe, and every order is covered by our money-back guarantee until you download your final files."],
-    ["When will I get my first concepts?", "Within 3 days of receiving your completed brief. We study your market and competitors first. Our process is streamlined: no meetings, no back-and-forth emails, just focused design work."],
+    ["When will I get my first concepts?", "Within 3 days of payment confirmation and receipt of your completed brief. We study your market and competitors first. Our process is streamlined: no meetings, no back-and-forth emails, just focused design work."],
     ["Do I need to book a call?", "No. You fill in a guided brief online in about 5 minutes. Everything happens in your client space."],
     ["What if I don’t like my logo?", "Each package includes a set number of revision rounds (1, 2 or 3). If you’re still not satisfied before downloading your final files, our refund policy has you covered."],
     ["Who designs my brand?", "A partner designer we have selected, supported by a project manager who checks every concept before it reaches you."],
@@ -405,7 +405,7 @@ export function FinalCta() {
         <h2 className="text-[48px] font-medium leading-[1] tracking-tightest md:text-[88px]">
           Your brand starts <span className="text-gradient">with your brief.</span>
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-[18px] text-muted">Fill in your brief and receive your first concepts within 3 days of your completed brief. From {fromPrice}, with a money-back guarantee until you download your final files.</p>
+        <p className="mx-auto mt-6 max-w-xl text-[18px] text-muted">Fill in your brief and receive your first concepts within 3 days of payment confirmation and receipt of your completed brief. From {fromPrice}, with a money-back guarantee until you download your final files.</p>
         <div className="mt-10 flex justify-center">
           <DarkButton href="#pricing" size="lg">
             Start my brand
