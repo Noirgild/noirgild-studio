@@ -21,6 +21,9 @@ export type Package = {
   name: string;
   priceUsd: number;
   tagline: string;
+  headline?: string; // short title shown under the package name (e.g. "Logo & Brand Identity")
+  bestFor?: string; // who the package is for
+  cta?: string; // order button label
   badge?: string; // e.g. "Most popular"
   highlighted?: boolean;
   concepts: string;
@@ -143,7 +146,10 @@ export const site = {
       id: "basic",
       name: "Essential",
       priceUsd: 149,
-      tagline: "A clean, professional logo to get started.",
+      headline: "Professional Logo Design",
+      tagline: "A clean, professional logo that gives your business a credible first impression.",
+      bestFor: "Best for new businesses that need a strong logo to get started.",
+      cta: "Start with Essential",
       concepts: "1 logo concept",
       revisions: "1 revision",
       delivery: "First concept in 3 days",
@@ -175,8 +181,11 @@ export const site = {
       id: "premium",
       name: "Signature",
       priceUsd: 450,
-      tagline: "Your logo with a complete, ready-to-use brand kit.",
-      badge: "Most popular",
+      headline: "Logo & Brand Identity",
+      tagline: "Your logo plus the colors, fonts and brand kit to look consistent everywhere you show up.",
+      bestFor: "Best for growing businesses ready to look established.",
+      cta: "Choose Signature",
+      badge: "Recommended",
       highlighted: true,
       concepts: "2 logo concepts",
       revisions: "2 revisions",
@@ -193,7 +202,11 @@ export const site = {
         "2 revisions included",
         "First concepts in 3 days",
       ],
-      excludes: [],
+      excludes: [
+        "Full brand guidelines",
+        "Business card design",
+        "Branded email signature",
+      ],
       revisionLimit: 2,
       upsell: {
         enabled: false, // paid option turned off
@@ -208,7 +221,10 @@ export const site = {
       id: "ecosystem",
       name: "Elite",
       priceUsd: 687,
-      tagline: "A complete, ready-to-launch brand identity.",
+      headline: "Premium Brand Identity",
+      tagline: "A complete identity with full guidelines and branded essentials, ready for launch.",
+      bestFor: "Best for businesses that want every touchpoint covered from day one.",
+      cta: "Choose Elite",
       concepts: "3 logo concepts",
       revisions: "10 revisions",
       delivery: "Delivered in 5 business days",

@@ -93,9 +93,9 @@ export function Pricing({ spots }: { spots: number | null }) {
       <div className="relative text-center">
         <Eyebrow>Pricing</Eyebrow>
         <h2 className="mx-auto mt-4 max-w-4xl text-[40px] font-medium leading-[1.05] tracking-tightest md:text-[64px]">
-          Professional branding. <span className="text-gradient">Fixed, fair prices.</span>
+          Choose the right package. <span className="text-gradient">One fixed price.</span>
         </h2>
-        <p className="mt-5 text-[18px] text-muted">Fixed prices. Paid once. No subscription.</p>
+        <p className="mt-5 text-[18px] text-muted">Every package is paid once. No subscription, no hidden fees.</p>
       </div>
 
       <div className="relative mt-16 grid items-stretch gap-5 lg:grid-cols-3">
@@ -107,7 +107,7 @@ export function Pricing({ spots }: { spots: number | null }) {
               key={p.id}
               className={`relative flex flex-col overflow-hidden rounded-[32px] p-8 md:p-10 ${
                 featured
-                  ? "bg-white shadow-float ring-2 ring-line"
+                  ? "z-10 bg-white shadow-float ring-2 ring-line lg:-my-4 lg:py-14"
                   : dark
                   ? "border border-line bg-white shadow-card"
                   : "border border-line bg-white shadow-card"
@@ -123,11 +123,13 @@ export function Pricing({ spots }: { spots: number | null }) {
                 <p className="text-[22px] font-medium tracking-[-0.02em]">{p.name}</p>
                 {p.badge && <span className="rounded-full bg-gradient-brand px-3 py-1 text-[14px] font-medium text-[#0A0A0A]">{p.badge}</span>}
               </div>
+              {p.headline && <p className="relative mt-1 text-[15px] font-medium text-muted">{p.headline}</p>}
               <p className="relative mt-8 flex items-start text-[72px] font-medium leading-none tracking-tightest">
                 <span className="mr-1 mt-2 text-[28px]">$</span>
                 {p.priceUsd.toLocaleString("en-US")}
               </p>
-              <p className={`relative mt-5 min-h-[56px] text-[16px] leading-relaxed ${dark ? "text-ink" : "text-muted"}`}>{p.tagline}</p>
+              <p className={`relative mt-5 text-[16px] leading-relaxed lg:min-h-[78px] ${dark ? "text-ink" : "text-muted"}`}>{p.tagline}</p>
+              {p.bestFor && <p className="relative mt-3 text-[14px] italic text-muted lg:min-h-[42px]">{p.bestFor}</p>}
 
               <Link
                 href={`/start?pkg=${p.id}`}
@@ -135,7 +137,7 @@ export function Pricing({ spots }: { spots: number | null }) {
                   dark ? "bg-ink text-white hover:bg-black" : "border border-line bg-white text-ink hover:border-ink/30"
                 }`}
               >
-                Order now
+                {p.cta || "Order now"}
                 <span className={`flex h-9 w-9 items-center justify-center rounded-full transition group-hover:translate-x-0.5 ${dark ? "bg-white text-ink" : "bg-ink text-white"}`}>→</span>
               </Link>
               <div className={`relative mt-4 space-y-1 text-center text-[14px] ${dark ? "text-ink" : "text-muted"}`}>
@@ -170,6 +172,22 @@ export function Pricing({ spots }: { spots: number | null }) {
             </div>
           );
         })}
+      </div>
+      <div className="relative mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          ["Made for your business", "Every concept is designed specifically for your business, based on your brief."],
+          ["Transparent pricing", "One fixed price per package, paid once. No hidden fees."],
+          ["Guided from brief to final files", "A project manager checks every concept before it reaches you."],
+          ["100% ownership", "Once your order is complete, you own your logo, with full rights to use it."],
+        ].map(([t, d]) => (
+          <div key={t} className="rounded-[24px] border border-line bg-white p-6 shadow-card">
+            <p className="flex items-center gap-2 text-[16px] font-medium">
+              <Check className="h-5 w-5 shrink-0 text-lime" />
+              {t}
+            </p>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted">{d}</p>
+          </div>
+        ))}
       </div>
       <p className="relative mt-8 text-center text-[15px] text-muted">Prices in US dollars, paid once. Secure checkout by Stripe.</p>
     </section>

@@ -32,20 +32,20 @@ export function Hero() {
         )}
 
         <h1 className="mt-8 max-w-[1200px] text-[54px] font-medium leading-[0.98] tracking-tightest text-ink sm:text-[76px] lg:text-[112px]">
-          Look like a <span className="text-gradient">market leader</span>, from day one.
+          Distinctive brands. <span className="text-gradient">Timeless design.</span>
         </h1>
 
         <div className="mt-12 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
           <p className="max-w-[640px] text-[19px] leading-relaxed text-ink md:text-[22px]">
-            Professional logo design and a complete brand identity, crafted by selected partner designers. First concepts in 3 days, from {fromPrice}.
+            Professional logo design and visual identity for ambitious businesses. Build a brand that stands out, inspires confidence, and makes a lasting impression. First concepts in 3 days, from {fromPrice}.
           </p>
           <div className="flex flex-col items-start gap-5 lg:items-end">
             <div className="flex flex-wrap gap-3">
               <DarkButton href="#pricing" size="lg">
-                See packages &amp; pricing
+                Compare packages
               </DarkButton>
               <LightButton href="#work" size="lg">
-                See our work
+                View concept work
               </LightButton>
             </div>
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[16px] text-ink">
