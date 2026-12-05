@@ -27,7 +27,7 @@ export function Included() {
   return (
     <section className="mx-auto max-w-[1400px] px-5 py-14 md:px-10 md:py-20">
       <div className="text-center">
-        <SectionTitle sub="Depending on your package: logo, colors, fonts and the files you need to launch, owned by you forever. Look established from your very first customer.">
+        <SectionTitle sub="Depending on your package: your logo, colors, fonts and the files you need to launch. Look established from your very first customer.">
           A logo is one piece.
           <br />
           You get the whole brand.
@@ -57,8 +57,8 @@ export function Included() {
               ))}
             </ul>
             <div className="flex items-center justify-between border-t border-line bg-paper/70 px-4 py-3 text-[13px]">
-              <span className="text-leaf">✓ Delivered · first concepts within 3 days</span>
-              <span className="text-muted">100% yours</span>
+              <span className="text-leaf">✓ First concepts within 3 days of your brief</span>
+              <span className="text-muted">Yours once paid</span>
             </div>
           </div>
         </div>
@@ -69,10 +69,10 @@ export function Included() {
         <Tile title="One coherent brand world" text="Logo, colors and typography that all work together.">
           <BrandVisual brand="Oriel Hotels" image={img.world} variant="card" />
         </Tile>
-        <Tile title="Guidelines you can follow" text="Simple rules for your logo, colors and fonts, so everything looks consistent.">
+        <Tile title="Guidelines you can follow" text="Elite package: simple rules for your logo, colors and fonts, so everything looks consistent.">
           <BrandVisual brand="Kinetic" image={img.rules} variant="card" />
         </Tile>
-        <Tile title="See it in the real world" text="3D mockups to see your logo in real life before you print anything.">
+        <Tile title="See it in the real world" text="Elite package: 3D mockups to see your logo in real life before you print anything.">
           <BrandVisual brand="Fieldwork Coffee" image={img.tangible} variant="card" />
         </Tile>
         <Tile title="Social-ready from day one" text="A profile picture and banner for your social accounts.">
@@ -81,7 +81,7 @@ export function Included() {
       </div>
 
       <ul className="mt-6 flex flex-wrap justify-center gap-2">
-        {["Full ownership and copyright", "Print and web formats", "One payment, no subscription"].map((t) => (
+        {["You own your final approved logo", "Print and web formats", "One payment, no subscription"].map((t) => (
           <li key={t} className="flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-[14px] text-ink">
             <Check className="h-3.5 w-3.5 text-leaf" />
             {t}

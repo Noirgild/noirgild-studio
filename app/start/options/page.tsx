@@ -111,7 +111,7 @@ export default function Options({ searchParams }: { searchParams: { pkg?: string
 
           <div className="flex flex-col items-start gap-4 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-center gap-2 text-[14px] text-muted">
-              <Shield className="h-4 w-4" /> Secure payment by Stripe · 100% money-back guarantee
+              <Shield className="h-4 w-4" /> Secure payment by Stripe · Money-back guarantee until you download your final files
             </p>
             <SubmitButton>Continue to secure checkout</SubmitButton>
           </div>

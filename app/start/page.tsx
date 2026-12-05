@@ -48,7 +48,7 @@ export default function Start({ searchParams }: { searchParams: { pkg?: string; 
               <span className="h-2 w-2 rounded-full bg-leaf" /> Takes 5 minutes to complete
             </li>
             <li className="flex items-center gap-2.5">
-              <Shield className="h-4 w-4" /> You own 100% of your brand: full rights and source files
+              <Shield className="h-4 w-4" /> You own your final approved logo once your order is paid in full
             </li>
           </ul>
           <p className="mt-8 text-[13px] leading-relaxed text-muted">

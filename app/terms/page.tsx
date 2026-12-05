@@ -19,7 +19,7 @@ export default function Page() {
         ["Delivery", "Delivery times start once your brief is submitted. First concepts are delivered within the time shown on your package. Revisions are delivered as fast as possible, usually within 1 to 2 business days."],
         [
           "Ownership",
-          "Once your order is complete and fully paid, you own all rights to the final design delivered to you, including the source files. We may show your project in our portfolio unless you ask us not to.",
+          "Once your order is paid in full, you own the rights to the final logo you approved, subject to the terms of any third-party licenses that apply (for example, fonts). Source files are only included when listed in your package. We may show your project in our portfolio unless you ask us not to.",
         ],
         ["Your responsibilities", "You confirm that the information, names and materials you send us can be used legally. We recommend checking trademark availability for your brand name and logo before registering or using them commercially."],
         ["Refunds", "Refunds are governed by our refund policy, which is part of these terms."],

@@ -68,6 +68,7 @@ export type Order = {
   downloaded_at: string | null;
   welcome_used: boolean;
   created_at: string;
+  updated_at: string;
 };
 
 export function orderRef(id: string) {

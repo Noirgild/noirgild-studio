@@ -29,7 +29,7 @@ export function Compare() {
       name: site.brandName,
       price: `From ${fromPrice}`,
       best: true,
-      rows: ["First concepts in 3 days", "Selected partner designers + a project manager", "An original logo, or a full brand identity", "Revisions included", "Money-back guarantee"],
+      rows: ["First concepts within 3 days of your brief", "Selected partner designers + a project manager", "An original logo, or a full brand identity", "Revisions included", "Money-back guarantee"],
     },
     {
       name: "Traditional agency",
@@ -98,16 +98,16 @@ export function Pricing({ spots }: { spots: number | null }) {
         <p className="mt-5 text-[18px] text-muted">Every package is paid once. No subscription, no hidden fees.</p>
       </div>
 
-      <div className="relative mt-16 grid items-stretch gap-5 lg:grid-cols-3">
+      <div className="relative mt-16 grid items-start gap-5 lg:grid-cols-3">
         {site.packages.map((p) => {
           const dark = p.id !== "basic";
           const featured = p.highlighted;
           return (
             <div
               key={p.id}
-              className={`relative flex flex-col overflow-hidden rounded-[32px] p-8 md:p-10 ${
+              className={`relative flex flex-col overflow-hidden rounded-[32px] p-6 sm:p-8 md:p-10 ${
                 featured
-                  ? "z-10 bg-white shadow-float ring-2 ring-line lg:-my-4 lg:py-14"
+                  ? "z-10 bg-white shadow-float ring-2 ring-line lg:-mt-4 lg:pb-12 lg:pt-14"
                   : dark
                   ? "border border-line bg-white shadow-card"
                   : "border border-line bg-white shadow-card"
@@ -124,7 +124,7 @@ export function Pricing({ spots }: { spots: number | null }) {
                 {p.badge && <span className="rounded-full bg-gradient-brand px-3 py-1 text-[14px] font-medium text-[#0A0A0A]">{p.badge}</span>}
               </div>
               {p.headline && <p className="relative mt-1 text-[15px] font-medium text-muted">{p.headline}</p>}
-              <p className="relative mt-8 flex items-start text-[72px] font-medium leading-none tracking-tightest">
+              <p className="relative mt-6 flex items-start text-[56px] font-medium leading-none tracking-tightest sm:mt-8 sm:text-[72px]">
                 <span className="mr-1 mt-2 text-[28px]">$</span>
                 {p.priceUsd.toLocaleString("en-US")}
               </p>
@@ -148,7 +148,10 @@ export function Pricing({ spots }: { spots: number | null }) {
                   </p>
                 )}
                 <p className="flex items-center justify-center gap-1.5">
-                  <Shield className="h-4 w-4" /> 100% money-back guarantee
+                  <Shield className="h-4 w-4" />
+                  <Link href="/refund-policy" className="underline-offset-2 hover:underline">
+                    Money-back guarantee
+                  </Link>
                 </p>
               </div>
 
@@ -164,7 +167,7 @@ export function Pricing({ spots }: { spots: number | null }) {
                 ))}
                 {p.excludes.map((i) => (
                   <li key={i} className="flex gap-3 text-[16px] text-ink/55">
-                    <Check className="mt-0.5 h-5 w-5 shrink-0" />
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center" aria-label="Not included">—</span>
                     {i}
                   </li>
                 ))}
@@ -173,12 +176,53 @@ export function Pricing({ spots }: { spots: number | null }) {
           );
         })}
       </div>
-      <div className="relative mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="relative mt-14 overflow-hidden rounded-[28px] border border-line bg-white shadow-card">
+        <p className="px-5 pt-6 text-[20px] font-medium tracking-[-0.02em] md:px-8">Compare packages</p>
+        <table className="mt-4 w-full table-fixed text-left text-[13px] sm:text-[15px]">
+          <thead>
+            <tr className="border-b border-line">
+              <th className="w-[34%] px-3 py-3 font-medium text-muted sm:px-8">
+                <span className="sr-only">Feature</span>
+              </th>
+              {site.packages.map((p) => (
+                <th key={p.id} className={`px-2 py-3 text-center font-medium sm:px-4 ${p.highlighted ? "bg-lemon/15" : ""}`}>
+                  <span className="block">{p.name}</span>
+                  <span className="block text-[12px] font-normal text-muted sm:text-[14px]">{formatUsd(p.priceUsd)}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {site.comparison.map((row) => (
+              <tr key={row.label} className="border-b border-line/50 last:border-0">
+                <td className="px-3 py-3 text-ink sm:px-8">{row.label}</td>
+                {typeof row.values[0] === "string" && row.values.every((v) => v === row.values[0]) ? (
+                  <td colSpan={row.values.length} className="px-2 py-3 text-center text-ink sm:px-4">
+                    {row.values[0]} <span className="text-muted">(all packages)</span>
+                  </td>
+                ) : row.values.map((v, i) => (
+                  <td key={i} className={`px-2 py-3 text-center sm:px-4 ${site.packages[i]?.highlighted ? "bg-lemon/15" : ""}`}>
+                    {v === true ? (
+                      <Check className="mx-auto h-5 w-5 text-lime" aria-label="Included" />
+                    ) : v === false ? (
+                      <span className="text-ink/40" aria-label="Not included">—</span>
+                    ) : (
+                      <span className="text-ink">{v}</span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="relative mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Made for your business", "Every concept is designed specifically for your business, based on your brief."],
           ["Transparent pricing", "One fixed price per package, paid once. No hidden fees."],
           ["Guided from brief to final files", "A project manager checks every concept before it reaches you."],
-          ["100% ownership", "Once your order is complete, you own your logo, with full rights to use it."],
+          ["You own your final logo", "Once your order is paid in full, you own your final approved logo, subject to any third-party licenses."],
         ].map(([t, d]) => (
           <div key={t} className="rounded-[24px] border border-line bg-white p-6 shadow-card">
             <p className="flex items-center gap-2 text-[16px] font-medium">
@@ -210,7 +254,7 @@ export function Guarantee() {
               Not in love with your concepts? <span className="text-ink/75">That’s our risk, not yours.</span>
             </h2>
             <p className="mt-6 max-w-2xl text-[18px] leading-relaxed text-ink">
-              If the first concepts don’t feel right, we keep working with the revisions included in your package. And if you’re still not happy before downloading your final files, you get your money back.
+              If the first concepts don’t feel right, we keep working with the revisions included in your package. And if you’re still not happy before downloading your final files, you can request a refund under our refund policy.
             </p>
             <Link href="/refund-policy" className="mt-6 inline-block text-[16px] underline decoration-white/30 underline-offset-4 hover:decoration-white">
               Read our refund policy
@@ -238,7 +282,7 @@ export function Promises() {
   const items = [
     ["Selected designers", "Every brand is designed by a partner designer we have selected."],
     ["Revisions included", "Every package includes revisions to refine your concept."],
-    ["Money-back guarantee", "If it doesn’t work out, you’re covered."],
+    ["Money-back guarantee", "Covered until you download your final files, under our refund policy."],
     ["Quality-checked", "Every concept is reviewed before it reaches you."],
     ["Made for you", "Designed specifically for your business, based on your brief."],
   ];
@@ -265,7 +309,7 @@ export function Promises() {
 export function Process() {
   const steps = [
     ["Tell us about your business", "Fill in a guided brief in 5 minutes: your business, your audience, the brands you love. No call needed."],
-    ["Get your first concepts", "We study your market and your competitors, then deliver your first concepts within 3 days."],
+    ["Get your first concepts", "We study your market and your competitors, then deliver your first concepts within 3 days of receiving your completed brief."],
     ["Refine, approve, launch", "Request changes with the revisions included in your package. Once approved, your final files are ready in your account."],
   ];
   return (
@@ -320,12 +364,12 @@ export function Reviews() {
 /* ---------------- FAQ ---------------- */
 export function Faq() {
   const qa: [string, string][] = [
-    ["Is my payment secure?", "Yes. Payments are processed securely by Stripe, and every order is covered by our money-back guarantee."],
-    ["When will I get my first concepts?", "Within 3 days after you submit your brief. We study your market and competitors first. Our process is streamlined: no meetings, no back-and-forth emails, just focused design work."],
+    ["Is my payment secure?", "Yes. Payments are processed securely by Stripe, and every order is covered by our money-back guarantee until you download your final files."],
+    ["When will I get my first concepts?", "Within 3 days of receiving your completed brief. We study your market and competitors first. Our process is streamlined: no meetings, no back-and-forth emails, just focused design work."],
     ["Do I need to book a call?", "No. You fill in a guided brief online in about 5 minutes. Everything happens in your client space."],
-    ["What if I don’t like my logo?", "Each package includes a set number of revisions (1, 2 or 10). If you’re still not satisfied before downloading your final files, our refund policy has you covered."],
+    ["What if I don’t like my logo?", "Each package includes a set number of revision rounds (1, 2 or 3). If you’re still not satisfied before downloading your final files, our refund policy has you covered."],
     ["Who designs my brand?", "A partner designer we have selected, supported by a project manager who checks every concept before it reaches you."],
-    ["Will I own my logo?", "Yes. Once your order is complete, you own 100% of your logo, with full rights to use it."],
+    ["Will I own my logo?", "Yes. Once your order is paid in full, you own the rights to your final approved logo, subject to the terms of any third-party licenses that apply (for example, fonts)."],
     ["Why is it so much cheaper than an agency?", "No pitches, no endless meetings, no expensive offices. A lean, efficient process lets us offer quality work at a fixed, fair price."],
     ["Can I pay in installments?", "No. Each package is a one-time payment in US dollars. No subscription."],
     ["Which file formats will I receive?", "It depends on your package: PNG and JPG with Essential; PNG, JPG, SVG and PDF with Signature and Elite. SVG and PDF are vector files that stay sharp at any size, for print and web."],
@@ -359,9 +403,9 @@ export function FinalCta() {
       <div className="blob left-1/2 top-1/2 h-[480px] w-[720px] -translate-x-1/2 -translate-y-1/2 bg-lime/35" />
       <div className="relative mx-auto max-w-4xl">
         <h2 className="text-[48px] font-medium leading-[1] tracking-tightest md:text-[88px]">
-          Your brand, <span className="text-gradient">3 days</span> from now.
+          Your brand starts <span className="text-gradient">with your brief.</span>
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-[18px] text-muted">Fill in your brief today and see your first concepts in three days. From {fromPrice}, money-back guarantee.</p>
+        <p className="mx-auto mt-6 max-w-xl text-[18px] text-muted">Fill in your brief and receive your first concepts within 3 days of your completed brief. From {fromPrice}, with a money-back guarantee until you download your final files.</p>
         <div className="mt-10 flex justify-center">
           <DarkButton href="#pricing" size="lg">
             Start my brand

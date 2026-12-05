@@ -14,7 +14,7 @@ export function firstConceptsDate(now = new Date(), packageId?: string) {
 
 /** Spots left today = daily capacity − paid orders created today. null = hidden. */
 export async function spotsLeftToday(): Promise<number | null> {
-  if (!site.dailyCapacity || site.dailyCapacity <= 0) return null;
+  if (!site.showSpotsLeft || !site.dailyCapacity || site.dailyCapacity <= 0) return null;
   if (!hasSupabase()) return site.dailyCapacity;
   try {
     const now = new Date();

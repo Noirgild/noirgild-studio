@@ -8,7 +8,7 @@ export function Hero() {
   const proof = [
     site.stats.customers ? `${site.stats.customers} customers` : "Fixed, transparent prices",
     "Money-back guarantee",
-    "100% ownership of your files",
+    "You own your final logo",
   ];
   return (
     <section className="relative overflow-hidden">
@@ -37,7 +37,7 @@ export function Hero() {
 
         <div className="mt-12 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
           <p className="max-w-[640px] text-[19px] leading-relaxed text-ink md:text-[22px]">
-            Professional logo design and visual identity for ambitious businesses. Build a brand that stands out, inspires confidence, and makes a lasting impression. First concepts in 3 days, from {fromPrice}.
+            Professional logo design and visual identity for ambitious businesses. Build a brand that stands out, inspires confidence, and makes a lasting impression. First concepts within 3 days of your completed brief, from {fromPrice}.
           </p>
           <div className="flex flex-col items-start gap-5 lg:items-end">
             <div className="flex flex-wrap gap-3">
@@ -93,7 +93,7 @@ function Showcase() {
             </span>
             <span className="leading-tight">
               <span className="block text-[14px] font-medium md:text-[15px]">First concepts delivered</span>
-              <span className="block text-[13px] font-medium text-muted md:text-[14px]">within 3 days</span>
+              <span className="block text-[13px] font-medium text-muted md:text-[14px]">within 3 days of your brief</span>
             </span>
           </div>
         </div>

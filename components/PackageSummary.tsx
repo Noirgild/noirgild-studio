@@ -25,13 +25,13 @@ export function PackageSummary({ current, basePath }: { current: Package; basePa
                 <span className="text-[15px] font-medium">{p.name}</span>
                 {p.badge && !active && <span className="hidden rounded-full bg-gradient-brand px-2 py-0.5 text-[13px] font-medium text-ink sm:inline">{p.badge}</span>}
               </span>
-              <span className="text-[15px]">from {formatUsd(p.priceUsd)}</span>
+              <span className="text-[15px]">{formatUsd(p.priceUsd)}</span>
             </Link>
           );
         })}
       </div>
       <ul className="mt-6 space-y-2.5 border-t border-line pt-6">
-        {current.includes.slice(0, 6).map((i) => (
+        {current.includes.map((i) => (
           <li key={i} className="flex gap-2.5 text-[14px] text-ink">
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-leaf" />
             {i}

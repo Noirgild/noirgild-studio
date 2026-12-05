@@ -127,7 +127,7 @@ export default async function OrderPage({ params, searchParams }: { params: { id
               {order.status === "in_progress" ? "Our designers are working on your concepts." : "Your revision is in progress."}
             </h2>
             <p className="relative mt-3 text-[16px] text-muted">
-              {order.status === "in_progress" ? `Expected by ${firstConceptsDate(new Date(order.created_at), order.package_id)}. ` : ""}We’ll email you as soon as they’re ready.
+              {order.status === "in_progress" ? `Expected by ${firstConceptsDate(new Date(order.updated_at), order.package_id)}. ` : ""}We’ll email you as soon as they’re ready.
             </p>
           </Card>
         )}
@@ -203,7 +203,7 @@ export default async function OrderPage({ params, searchParams }: { params: { id
         {order.status === "approved" && (
           <Card>
             <h2 className="text-[26px] font-medium tracking-tightest md:text-[32px]">Approved. Your final files are being prepared.</h2>
-            <p className="mt-3 text-[16px] text-muted">You’ll receive an email within 24 hours when they’re ready to download.</p>
+            <p className="mt-3 text-[16px] text-muted">You’ll receive an email as soon as they’re ready to download.</p>
           </Card>
         )}
 

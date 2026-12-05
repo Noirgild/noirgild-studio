@@ -13,7 +13,7 @@ export default function Page() {
         ["Our guarantee", `We want you to love your brand. If your concepts don’t feel right, we keep working on them. If you’re still not satisfied, you can request a refund under the conditions below.`],
         [
           "Revisions first",
-          `Each package includes a set number of revisions (unlimited for some packages). A revision is one list of changes sent at once through your client space. After each delivery, you rate the concept from 1 to 10. A score of ${site.approvalScore} or more approves the concept.\nAt least one revision request is required before a refund can be requested, so our designers have a chance to adjust the work to your feedback. Before issuing a refund, we may offer to assign a different designer or create new concepts.`,
+          `Each package includes a set number of revision rounds (1, 2 or 3, depending on your package). A revision is one list of changes sent at once through your client space. After each delivery, you rate the concept from 1 to 10. A score of ${site.approvalScore} or more approves the concept.\nAt least one revision request is required before a refund can be requested, so our designers have a chance to adjust the work to your feedback. Before issuing a refund, we may offer to assign a different designer or create new concepts.`,
         ],
         [
           "When you can get a refund",

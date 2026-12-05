@@ -19,7 +19,7 @@ export function Dock({ fromPrice }: { fromPrice: string }) {
     >
       <div className="flex items-center gap-4 rounded-full border border-white/70 bg-white/85 py-2 pl-6 pr-2 shadow-float backdrop-blur-xl">
         <p className="hidden text-[15px] sm:block">
-          <strong className="font-semibold">First concepts in 3 days</strong>
+          <strong className="font-semibold">First concepts within 3 days of your brief</strong>
           <span className="text-muted"> · from {fromPrice} · Money-back guarantee</span>
         </p>
         <a href="#pricing" className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-medium text-white shadow-pill transition hover:bg-black">

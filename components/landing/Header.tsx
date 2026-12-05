@@ -6,7 +6,7 @@ export function TopBar({ date, spots }: { date: string; spots: number | null }) 
   return (
     <div className="bg-ink px-4 py-2.5 text-center text-[14px] text-white/90 md:text-[15px]">
       <span className="mr-2 inline-block h-2 w-2 rounded-full bg-lime align-middle shadow-[0_0_10px_#D4AF37]" />
-      Order today, see your first concepts by <strong className="font-semibold text-white">{date}</strong>
+      First concepts within <strong className="font-semibold text-white">3 days</strong> of your completed brief
       {spots !== null && (
         <>
           <span className="mx-3 hidden text-white/40 md:inline">·</span>
