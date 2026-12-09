@@ -92,7 +92,7 @@ export default async function OrderPage({ params, searchParams }: { params: { id
         {order.status === "awaiting_brief" && (
           <Card>
             <h2 className="text-[26px] font-medium tracking-tightest md:text-[32px]">Tell us about your business.</h2>
-            <p className="mt-2 text-[16px] text-muted">About 5 minutes. The more precise you are, the better your first concepts.</p>
+            <p className="mt-2 text-[16px] text-muted">About 5 minutes. The more precise you are, the better your first concepts. Your first concepts arrive within 3 business days of receiving your completed brief. {site.weekendNote}</p>
             <form action={submitBrief} className="mt-8 space-y-6">
               <input type="hidden" name="order_id" value={order.id} />
               {briefQuestions.map((q, i) => (
@@ -127,7 +127,7 @@ export default async function OrderPage({ params, searchParams }: { params: { id
               {order.status === "in_progress" ? "Our designers are working on your concepts." : "Your revision is in progress."}
             </h2>
             <p className="relative mt-3 text-[16px] text-muted">
-              {order.status === "in_progress" ? `Expected by ${firstConceptsDate(new Date(order.updated_at), order.package_id)}. ` : ""}We’ll email you as soon as they’re ready.
+              {order.status === "in_progress" ? `Estimated by ${firstConceptsDate(new Date(order.updated_at), order.package_id)} (3 business days, Monday through Friday). ` : ""}We’ll email you as soon as they’re ready.
             </p>
           </Card>
         )}
@@ -192,7 +192,7 @@ export default async function OrderPage({ params, searchParams }: { params: { id
                   </select>
                 </Field>
               )}
-              <Field label="What should we change?" hint={`Required if your score is under ${site.approvalScore}. Send all your changes at once: one message = one revision.`}>
+              <Field label="What should we change?" hint={`Required if your score is under ${site.approvalScore}. Send all your changes at once: one message = one revision round. A completely new creative direction is not a standard revision.`}>
                 <textarea name="feedback" rows={5} className={inputClass} />
               </Field>
               <SubmitButton>Send my feedback</SubmitButton>

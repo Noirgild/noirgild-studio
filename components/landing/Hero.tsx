@@ -39,7 +39,7 @@ export function Hero() {
           <div className="max-w-[640px] text-[17px] leading-relaxed text-ink sm:text-[19px] md:text-[22px]">
             <p>Custom logo design and visual identity for ambitious businesses. Build a brand that stands out and inspires confidence.</p>
             <p className="mt-3 text-[15px] text-muted sm:text-[17px] md:text-[18px]">
-              First concepts within 3 days of payment confirmation and receipt of your completed brief. Packages from {fromPrice}.
+              First concepts within 3 business days of payment confirmation and receipt of your completed brief. Packages from {fromPrice}.
             </p>
           </div>
           <div className="flex flex-col items-stretch gap-5 sm:items-start lg:items-end">
@@ -102,7 +102,7 @@ function Showcase() {
             </span>
             <span className="leading-tight">
               <span className="block text-[14px] font-medium md:text-[15px]">First concepts delivered</span>
-              <span className="block text-[13px] font-medium text-muted md:text-[14px]">within 3 days of payment and your brief</span>
+              <span className="block text-[13px] font-medium text-muted md:text-[14px]">within 3 business days</span>
             </span>
           </div>
         </div>

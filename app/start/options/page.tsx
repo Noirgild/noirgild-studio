@@ -115,6 +115,9 @@ export default function Options({ searchParams }: { searchParams: { pkg?: string
             </p>
             <SubmitButton>Continue to secure checkout</SubmitButton>
           </div>
+          <p className="text-[13px] leading-relaxed text-muted">
+            {site.timelineNote} {site.weekendNote}
+          </p>
           <p className="text-[13px] text-muted">
             One-time payment in USD. By paying, you agree to our{" "}
             <Link href="/terms" className="underline underline-offset-2">

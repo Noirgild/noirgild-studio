@@ -3,8 +3,8 @@ import { Check, SectionTitle } from "@/components/ui";
 import { BrandVisual } from "@/components/showcase/Visual";
 
 const files: [string, string, string, string][] = [
-  ["SVG", "01 Logo", "PNG · JPG · SVG · PDF", "from-[#F1D27A] to-[#D4AF37]"],
-  ["Aa", "02 Colors & typography", "palette · fonts", "from-[#D4AF37] to-[#B8962E]"],
+  ["SVG", "01 Logo", "PNG · JPG · SVG (+ PDF)", "from-[#F1D27A] to-[#D4AF37]"],
+  ["Aa", "02 Colors & typography", "HEX palette · fonts", "from-[#D4AF37] to-[#B8962E]"],
   ["PDF", "03 Mini brand guidelines", "logo usage rules", "from-[#E6C567] to-[#8A6D1F]"],
   ["IG", "04 Social media kit", "profile · banner", "from-[#F1D27A] to-[#B8962E]"],
   ["3D", "05 Mockups", "real-world", "from-[#B8962E] to-[#8A6D1F]"],
@@ -57,7 +57,7 @@ export function Included() {
               ))}
             </ul>
             <div className="flex items-center justify-between border-t border-line bg-paper/70 px-4 py-3 text-[13px]">
-              <span className="text-leaf">✓ First concepts within 3 days of payment and your brief</span>
+              <span className="text-leaf">✓ First concepts within 3 business days</span>
               <span className="text-muted">Yours once paid</span>
             </div>
           </div>
@@ -66,16 +66,16 @@ export function Included() {
         <Tile title="Up to three creative directions" text="Distinct ideas, so you choose between real options.">
           <BrandVisual brand="Northline Capital" image={img.directions} />
         </Tile>
-        <Tile title="One coherent brand world" text="Logo, colors and typography that all work together.">
+        <Tile title="One coherent brand world" text="Signature and Elite: your logo, brand colors and typography, designed to work together.">
           <BrandVisual brand="Oriel Hotels" image={img.world} variant="card" />
         </Tile>
         <Tile title="Guidelines you can follow" text="Elite package: simple rules for your logo, colors and fonts, so everything looks consistent.">
           <BrandVisual brand="Kinetic" image={img.rules} variant="card" />
         </Tile>
-        <Tile title="See it in the real world" text="Elite package: 3D mockups to see your logo in real life before you print anything.">
+        <Tile title="See it in the real world" text="Elite package: two professional 3D mockups to see your logo in context.">
           <BrandVisual brand="Fieldwork Coffee" image={img.tangible} variant="card" />
         </Tile>
-        <Tile title="Social-ready from day one" text="A profile picture and banner for your social accounts.">
+        <Tile title="Social-ready from day one" text="Elite package: one profile picture and one banner for your social accounts.">
           <BrandVisual brand="Lumen Health" image={img.social} />
         </Tile>
       </div>

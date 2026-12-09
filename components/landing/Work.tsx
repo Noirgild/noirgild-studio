@@ -102,7 +102,7 @@ export function Work() {
 
       <div className="mt-10 flex flex-col items-center gap-3">
         <DarkButton href="#pricing">Start my brand</DarkButton>
-        <p className="text-[14px] text-muted">From {fromPrice} · first concepts within 3 days of payment and your completed brief</p>
+        <p className="text-[14px] text-muted">From {fromPrice} · first concepts within 3 business days of payment and your completed brief</p>
       </div>
     </section>
   );

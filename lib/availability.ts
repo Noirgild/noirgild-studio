@@ -1,14 +1,26 @@
 import { site } from "@/config/site";
 import { hasSupabase, supabaseAdmin } from "@/lib/supabase";
 
-const TZ = "America/New_York";
+const TZ = site.businessDays.timeZone;
 
-/** "Saturday, Nov 7" — today + deliveryDays, in US Eastern time. */
-export function firstConceptsDate(now = new Date(), packageId?: string) {
+/**
+ * Estimated first-concepts date: start + N business days (Monday to Friday), in the studio time zone.
+ * A brief received on a weekend starts counting on the next business day.
+ * Public holidays are not taken into account.
+ */
+export function firstConceptsDate(start = new Date(), packageId?: string) {
   const days = site.packages.find((p) => p.id === packageId)?.deliveryDays ?? site.deliveryDays;
-  const d = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
-  const weekday = d.toLocaleDateString("en-US", { weekday: "long", timeZone: TZ });
-  const md = d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TZ });
+  // calendar date in the studio time zone, handled at noon UTC to avoid daylight-saving edge cases
+  const ymd = start.toLocaleDateString("en-CA", { timeZone: TZ });
+  const d = new Date(`${ymd}T12:00:00Z`);
+  let added = 0;
+  while (added < days) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    const wd = d.getUTCDay();
+    if (wd !== 0 && wd !== 6) added++;
+  }
+  const weekday = d.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+  const md = d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   return `${weekday}, ${md}`;
 }
 

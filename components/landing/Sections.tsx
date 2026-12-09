@@ -29,7 +29,7 @@ export function Compare() {
       name: site.brandName,
       price: `From ${fromPrice}`,
       best: true,
-      rows: ["First concepts within 3 days of payment and your completed brief", "Selected partner designers + a project manager", "An original logo, or a full brand identity", "Revisions included", "Money-back guarantee"],
+      rows: ["First concepts within 3 business days of payment and your completed brief", "Selected partner designers + a project manager", "A custom logo, or a complete visual identity", "Revisions included", "Money-back guarantee"],
     },
     {
       name: "Traditional agency",
@@ -215,6 +215,20 @@ export function Pricing({ spots }: { spots: number | null }) {
             ))}
           </tbody>
         </table>
+        <div className="border-t border-line px-5 py-5 text-[14px] leading-relaxed text-muted md:px-8">
+          <p>
+            {site.timelineNote} {site.weekendNote}
+          </p>
+          <p className="mt-4 font-medium text-ink">Included with every package</p>
+          <ul className="mt-2 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
+            {site.standards.map((t) => (
+              <li key={t} className="flex gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-lime" />
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <div className="relative mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -309,7 +323,7 @@ export function Promises() {
 export function Process() {
   const steps = [
     ["Tell us about your business", "Fill in a guided brief in 5 minutes: your business, your audience, the brands you love. No call needed."],
-    ["Get your first concepts", "We study your market and your competitors, then deliver your first concepts within 3 days of payment confirmation and receipt of your completed brief."],
+    ["Get your first concepts", "We study your market and your competitors, then deliver your first concepts within 3 business days of payment confirmation and receipt of your completed brief."],
     ["Refine, approve, launch", "Request changes with the revisions included in your package. Once approved, your final files are ready in your account."],
   ];
   return (
@@ -364,16 +378,27 @@ export function Reviews() {
 /* ---------------- FAQ ---------------- */
 export function Faq() {
   const qa: [string, string][] = [
+    [
+      "What is included in each package?",
+      `Essential (${formatUsd(site.packages[0].priceUsd)}): 1 custom logo concept, 1 revision round, high-resolution PNG and JPG files, transparent PNG files, a scalable SVG file and logo variations for light and dark backgrounds. Signature (${formatUsd(site.packages[1].priceUsd)}): 2 concepts, 2 revision rounds, everything in Essential plus a vector PDF, a brand color palette with HEX codes and a brand typography selection. Elite (${formatUsd(site.packages[2].priceUsd)}): 3 concepts, 3 revision rounds, everything in Signature plus mini brand guidelines in PDF, 1 social media profile picture, 1 social media banner and 2 professional 3D mockups. The comparison table above shows every difference.`,
+    ],
+    ["How long does it take to receive my first logo concepts?", `${site.timelineNote} This covers your initial concepts only, not the whole project.`],
+    ["Does Noirgild work on weekends?", `No. ${site.weekendNote} You can place your order and fill in your brief at any time.`],
+    ["When does the delivery timeline begin?", "Once your payment is confirmed and we have received your completed brief, with all the required information. Orders and briefs received on a weekend start being processed on the next business day."],
+    ["What is included in a revision round?", "One consolidated set of feedback on your selected design direction, sent at once through your client space. A completely new creative direction is not considered a standard revision."],
+    ["Which file formats will I receive?", "Every package includes high-resolution PNG and JPG files, transparent PNG files and a scalable SVG vector file, with variations for light and dark backgrounds. Signature and Elite also include a vector PDF. PNG exports show the logo itself at least 3,000 pixels wide."],
+    ["Will my logo have a transparent background?", "Yes. Every package includes PNG files with a clean, truly transparent background."],
+    ["Can I use my final logo commercially?", "Yes. Once your order is paid in full, you receive commercial ownership rights to your approved final logo, subject to the terms of any applicable third-party licenses."],
+    ["Are font licensing costs included?", "Yes. We only use commercially licensed typography, with no hidden font licensing costs. If an optional paid font or third-party asset would require an additional license, we tell you and ask for your approval before using it."],
+    ["Will I receive ownership of every proposed concept?", "No. Ownership applies to the final logo you select and approve. Concepts you don’t choose are not transferred."],
+    ["When will I receive my final files?", "After you approve your final logo. The timing depends on your package, your feedback and the revision rounds you use, so we don’t set a fixed final deadline. We email you as soon as your final files are ready to download."],
+    ["What happens if I need additional revisions or deliverables?", "Anything outside your package can be discussed, but it is always agreed upon and quoted separately before any work begins."],
     ["Is my payment secure?", "Yes. Payments are processed securely by Stripe, and every order is covered by our money-back guarantee until you download your final files."],
-    ["When will I get my first concepts?", "Within 3 days of payment confirmation and receipt of your completed brief. We study your market and competitors first. Our process is streamlined: no meetings, no back-and-forth emails, just focused design work."],
-    ["Do I need to book a call?", "No. You fill in a guided brief online in about 5 minutes. Everything happens in your client space."],
     ["What if I don’t like my logo?", "Each package includes a set number of revision rounds (1, 2 or 3). If you’re still not satisfied before downloading your final files, our refund policy has you covered."],
+    ["Do I need to book a call?", "No. You fill in a guided brief online in about 5 minutes. Everything happens in your client space."],
     ["Who designs my brand?", "A partner designer we have selected, supported by a project manager who checks every concept before it reaches you."],
-    ["Will I own my logo?", "Yes. Once your order is paid in full, you own the rights to your final approved logo, subject to the terms of any third-party licenses that apply (for example, fonts)."],
-    ["Why is it so much cheaper than an agency?", "No pitches, no endless meetings, no expensive offices. A lean, efficient process lets us offer quality work at a fixed, fair price."],
     ["Can I pay in installments?", "No. Each package is a one-time payment in US dollars. No subscription."],
-    ["Which file formats will I receive?", "It depends on your package: PNG and JPG with Essential; PNG, JPG, SVG and PDF with Signature and Elite. SVG and PDF are vector files that stay sharp at any size, for print and web."],
-    ["Can I get a brand for an existing business?", "Absolutely. Many of our clients come for a rebrand. Just mention it in your brief."],
+    ["Can I get a brand for an existing business?", "Absolutely. If you’re rebranding, just mention it in your brief."],
   ];
   return (
     <section id="faq" className="mx-auto max-w-[1100px] scroll-mt-24 px-5 py-24 md:px-10 md:py-32">
@@ -405,7 +430,7 @@ export function FinalCta() {
         <h2 className="text-[48px] font-medium leading-[1] tracking-tightest md:text-[88px]">
           Your brand starts <span className="text-gradient">with your brief.</span>
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-[18px] text-muted">Fill in your brief and receive your first concepts within 3 days of payment confirmation and receipt of your completed brief. From {fromPrice}, with a money-back guarantee until you download your final files.</p>
+        <p className="mx-auto mt-6 max-w-xl text-[18px] text-muted">Fill in your brief and receive your first concepts within 3 business days of payment confirmation and receipt of your completed brief. From {fromPrice}, with a money-back guarantee until you download your final files.</p>
         <div className="mt-10 flex justify-center">
           <DarkButton href="#pricing" size="lg">
             Start my brand
