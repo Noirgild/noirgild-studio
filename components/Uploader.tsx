@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { supabasePublicKey, supabaseUrl } from "@/lib/supabase-keys";
 import { createUploadUrls, registerFiles } from "@/app/admin/actions";
 
 const BUCKET = "deliverables";
@@ -17,7 +18,7 @@ export function Uploader({ orderId, kind, label }: { orderId: string; kind: "con
     setState("uploading");
     setMessage("");
     try {
-      const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+      const supabase = createClient(supabaseUrl(), supabasePublicKey());
       const slots = await createUploadUrls(orderId, kind, files.map((f) => ({ name: f.name })));
       for (let i = 0; i < files.length; i++) {
         const { error } = await supabase.storage.from(BUCKET).uploadToSignedUrl(slots[i].path, slots[i].token, files[i], { contentType: files[i].type || undefined });

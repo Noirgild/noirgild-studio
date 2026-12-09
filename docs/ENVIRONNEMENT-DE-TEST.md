@@ -18,7 +18,12 @@ Objectif : tester des commandes fictives sans jamais toucher aux données, clés
    Il crée : tables, index, fonction touch_updated_at, déclencheur, RLS (activée, aucun accès public),
    espace de stockage privé « deliverables », droits du serveur, colonne confirmation_sent_at.
 4. Authentication > URL Configuration > Site URL : http://localhost:3000 (Save).
-5. Project Settings > API Keys > Legacy : copier l'URL, la clé anon et la clé service_role dans .env.local.
+5. Project Settings > API Keys > onglet « Publishable and secret API keys » (nouvelles clés) :
+   - clé publishable (sb_publishable_...) -> NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+   - clé secret « default » (sb_secret_..., bouton Reveal/Copy) -> SUPABASE_SECRET_KEY
+   - adresse du projet (https://....supabase.co) -> NEXT_PUBLIC_SUPABASE_URL
+   N'utilisez pas les anciennes clés anon/service_role pour le test. Ne désactivez rien dans le projet de production.
+   Garde-fou : si une clé secrète est mise par erreur dans une variable NEXT_PUBLIC_, le site refuse de démarrer.
 Aucune donnée ni aucun utilisateur de production n'est copié.
 
 ## Étape 2 — Stripe : bac à sable « noirgild-local »

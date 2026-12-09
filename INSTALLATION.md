@@ -33,9 +33,10 @@ Garde un bloc-notes ouvert : tu vas copier plusieurs clés. **Ne les partage jam
 3. Menu de gauche → **SQL Editor** (icône `>_`) → **+** → **New snippet**.
 4. Ouvre le fichier [`supabase/schema.sql`](./supabase/schema.sql) de ce dépôt, copie **tout** son contenu, colle-le, clique **Run**.
    Si Supabase affiche un avertissement, clique **Run this query**. Résultat attendu : **Success. No rows returned**.
-5. ⚙️ **Project Settings** → **API Keys** → onglet **Legacy API Keys** (« Legacy anon, service_role API keys »). Copie dans ton bloc-notes :
-   - la clé **anon / public** → ce sera `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - la clé **service_role / secret** (clique **Reveal**) → ce sera `SUPABASE_SERVICE_ROLE_KEY` (**ultra secrète**)
+5. ⚙️ **Project Settings** → **API Keys** → onglet **Publishable and secret API keys** (si besoin, clique **Create new API keys**). Copie dans ton bloc-notes :
+   - la clé **publishable** (`sb_publishable_…`) → ce sera `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - la clé **secret** `default` (`sb_secret_…`, clique **Reveal** puis **Copy**) → ce sera `SUPABASE_SECRET_KEY` (**ultra secrète**)
+   > Les anciennes clés **anon / service_role** (onglet Legacy) fonctionnent encore avec ce site (variables `NEXT_PUBLIC_SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY`), mais Supabase les retire début 2027 : utilise les nouvelles.
 6. Copie aussi l’adresse du projet (sur la page d’accueil du projet, ex. `https://abcdefgh.supabase.co`) → ce sera `NEXT_PUBLIC_SUPABASE_URL`.
 
 ---
@@ -62,13 +63,13 @@ Garde un bloc-notes ouvert : tu vas copier plusieurs clés. **Ne les partage jam
 
 1. Ouvre le fichier [README.md](./README.md) et clique sur le bouton **Deploy with Vercel**.
 2. **Create Git Repository** : choisis ton compte GitHub, donne le nom de ta marque, laisse **Private** coché → **Create**.
-3. Vercel te demande 6 valeurs. Colle celles de ton bloc-notes :
+3. Vercel te demande 6 valeurs. Colle celles de ton bloc-notes (si le bouton affiche encore `NEXT_PUBLIC_SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY`, mets-y respectivement la clé publishable et la clé secret : les deux noms sont acceptés) :
 
 | Variable | Ce que tu colles |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | l’adresse du projet Supabase (`https://….supabase.co`) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | la clé **anon** |
-| `SUPABASE_SERVICE_ROLE_KEY` | la clé **service_role** |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | la clé **publishable** (`sb_publishable_…`) |
+| `SUPABASE_SECRET_KEY` | la clé **secret** (`sb_secret_…`) |
 | `STRIPE_SECRET_KEY` | ta clé `sk_test_…` |
 | `RESEND_API_KEY` | ta clé `re_…` |
 | `ADMIN_EMAILS` | l’adresse de ton compte Resend (c’est elle qui aura accès à l’admin) |

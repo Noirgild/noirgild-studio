@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { hasSupabaseSecret, supabasePublicKey, supabaseSecretKey, supabaseUrl } from "@/lib/supabase-keys";
 
 export const STORAGE_BUCKET = "deliverables";
 
@@ -14,12 +15,12 @@ export function env(name: string) {
 
 
 export function hasSupabase() {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  return hasSupabaseSecret();
 }
 
 /** Server-only client with full access. Never import this in a client component. */
 export function supabaseAdmin() {
-  return createClient(clean(process.env.NEXT_PUBLIC_SUPABASE_URL), env("SUPABASE_SERVICE_ROLE_KEY"), {
+  return createClient(supabaseUrl(), supabaseSecretKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
@@ -27,7 +28,7 @@ export function supabaseAdmin() {
 /** Client tied to the visitor's session (cookies). */
 export function supabaseServer() {
   const store = cookies();
-  return createServerClient(clean(process.env.NEXT_PUBLIC_SUPABASE_URL), clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY), {
+  return createServerClient(supabaseUrl(), supabasePublicKey(), {
     cookies: {
       getAll() {
         return store.getAll();

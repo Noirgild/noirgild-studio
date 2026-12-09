@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { hasSupabasePublic, supabasePublicKey, supabaseUrl } from "@/lib/supabase-keys";
 
 /** Keeps the client's login session fresh on account and admin pages. */
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return response;
+  if (!hasSupabasePublic()) return response;
 
-  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+  const supabase = createServerClient(supabaseUrl(), supabasePublicKey(), {
     cookies: {
       getAll() {
         return request.cookies.getAll();
