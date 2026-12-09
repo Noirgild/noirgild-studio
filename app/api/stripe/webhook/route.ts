@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { stripe, stripeIsLive } from "@/lib/server";
-import { handlePaidSession } from "@/lib/onboarding";
+import { fulfillCheckout } from "@/lib/onboarding";
 import { env } from "@/lib/supabase";
 
 export const runtime = "nodejs";
@@ -33,7 +33,8 @@ export async function POST(req: Request) {
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     try {
-      await handlePaidSession(event.data.object as Stripe.Checkout.Session);
+      // the session is re-read from Stripe inside fulfillCheckout (the event content is not trusted on its own)
+      await fulfillCheckout((event.data.object as Stripe.Checkout.Session).id);
     } catch (e) {
       console.error("[stripe webhook] order processing failed:", event.id, (e as Error).message);
       return NextResponse.json({ error: "Processing failed" }, { status: 500 });

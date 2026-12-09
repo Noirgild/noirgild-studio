@@ -32,6 +32,7 @@ create table if not exists public.orders (
   refund_locked boolean not null default false,
   downloaded_at timestamptz,
   welcome_used boolean not null default false,
+  confirmation_sent_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

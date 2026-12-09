@@ -3,7 +3,8 @@
  * 1. Start the site locally with a fake secret:
  *    STRIPE_WEBHOOK_SECRET=whsec_localtest STRIPE_SECRET_KEY=sk_test_localdummy npm run build && npm start
  * 2. In another terminal: node scripts/test-webhook-local.js
- * Expected: 1 and 2 -> 200, 3 and 4 -> 400, 5 -> 200 "ignored: mode mismatch" (test and live never mixed).
+ * Expected: 1 -> 200, 2 -> 500 (the fake session does not exist at Stripe: the site always re-checks with Stripe),
+ * 3 and 4 -> 400, 5 -> 200 "ignored: mode mismatch" (test and live never mixed).
  */
 const Stripe=require("stripe"); const s=new Stripe("sk_test_localdummy");
 const url="http://localhost:3000/api/stripe/webhook";

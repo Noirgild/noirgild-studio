@@ -1,14 +1,52 @@
 import "server-only";
 import type Stripe from "stripe";
-import { site } from "@/config/site";
-import { upsertOrderFromSession, loginLink, sendEmail, notifyAdmins, orderRef, packageLabel } from "@/lib/server";
+import { site, getPackage } from "@/config/site";
+import { stripe, stripeIsLive, upsertOrderFromSession, loginLink, sendEmail, notifyAdmins, orderRef, packageLabel, type Order } from "@/lib/server";
+import { supabaseAdmin } from "@/lib/supabase";
 
-/** Creates the order (once) and sends the confirmation emails. Used by the webhook and the welcome page. */
-export async function handlePaidSession(session: Stripe.Checkout.Session) {
+export type FulfillResult =
+  | { ok: true; order: Order; created: boolean }
+  | { ok: false; reason: "unpaid" | "invalid"; detail: string };
+
+/**
+ * Single, safe order validation used by BOTH the Stripe webhook and the page the client returns to.
+ * Follows https://docs.stripe.com/checkout/fulfillment :
+ * - always re-reads the Checkout Session from Stripe (never trusts data sent by the browser),
+ * - checks mode (test/live), payment status, currency, package and amount,
+ * - can run several times, even at the same time, for the same session: one order, one set of emails.
+ */
+export async function fulfillCheckout(sessionId: string): Promise<FulfillResult> {
+  const session = await stripe().checkout.sessions.retrieve(sessionId, { expand: ["line_items"] });
+
+  const bad = (detail: string): FulfillResult => {
+    console.error("[fulfillment] rejected", sessionId, detail);
+    return { ok: false, reason: "invalid", detail };
+  };
+
+  // 1. same Stripe environment as this site (test session on a test site, live on live)
+  if (session.livemode !== stripeIsLive()) return bad(`mode mismatch (session ${session.livemode ? "live" : "test"})`);
+  // 2. one-time payment, actually paid
+  if (session.mode !== "payment") return bad(`unexpected mode ${session.mode}`);
+  if (session.payment_status !== "paid") return { ok: false, reason: "unpaid", detail: session.payment_status };
+  // 3. currency, package and amount match what the site sells
+  if ((session.currency || "").toLowerCase() !== "usd") return bad(`unexpected currency ${session.currency}`);
+  const pkg = getPackage(String(session.metadata?.package_id || ""));
+  if (!pkg) return bad(`unknown package ${session.metadata?.package_id}`);
+  const upsell = session.metadata?.upsell === "true" && pkg.upsell.enabled;
+  const expected = (upsell ? pkg.upsell.priceUsd : pkg.priceUsd) * 100;
+  const items = session.line_items?.data || [];
+  const itemsTotal = items.reduce((sum, i) => sum + (i.amount_subtotal ?? 0), 0);
+  if (items.length !== 1 || itemsTotal !== expected || session.amount_subtotal !== expected) {
+    return bad(`amount mismatch: expected ${expected}, line items ${itemsTotal}, subtotal ${session.amount_subtotal}`);
+  }
+
+  // 4. create the order once (unique Stripe session id in the database)
   const res = await upsertOrderFromSession(session);
-  if (!res) return null;
+  if (!res) return { ok: false, reason: "unpaid", detail: "not paid" };
   const { order, created } = res;
-  if (created) {
+
+  // 5. send the emails once: claim the "confirmation sent" flag atomically
+  if (await claimConfirmation(order.id, created)) {
     const link = await loginLink(order.email, `/account/orders/${order.id}`);
     await sendEmail(
       order.email,
@@ -20,9 +58,31 @@ export async function handlePaidSession(session: Stripe.Checkout.Session) {
     );
     await notifyAdmins(
       `New order #${orderRef(order.id)} — ${packageLabel(order)}`,
-      `${order.email} paid $${(order.amount_cents / 100).toFixed(0)}. Waiting for the brief.`,
+      `${order.email} paid $${(order.amount_cents / 100).toFixed(2)}${stripeIsLive() ? "" : " (TEST MODE)"}. Waiting for the brief.`,
       order.id
     );
   }
-  return order;
+  return { ok: true, order, created };
+}
+
+/**
+ * Returns true for exactly one caller per order. Uses the confirmation_sent_at column
+ * (supabase/migrations/2026-12-09-fulfillment.sql). If that column doesn't exist yet,
+ * falls back to "the caller that created the order sends the emails".
+ */
+async function claimConfirmation(orderId: string, created: boolean) {
+  const { data, error } = await supabaseAdmin()
+    .from("orders")
+    .update({ confirmation_sent_at: new Date().toISOString() })
+    .eq("id", orderId)
+    .is("confirmation_sent_at", null)
+    .select("id");
+  if (error) return created;
+  return (data?.length || 0) === 1;
+}
+
+/** @deprecated kept for compatibility: use fulfillCheckout(session.id). */
+export async function handlePaidSession(session: Stripe.Checkout.Session) {
+  const r = await fulfillCheckout(session.id);
+  return r.ok ? r.order : null;
 }

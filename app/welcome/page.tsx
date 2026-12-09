@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { site } from "@/config/site";
 import { Shell, Card, Notice } from "@/components/Shell";
-import { stripe, loginLink } from "@/lib/server";
-import { handlePaidSession } from "@/lib/onboarding";
+import { loginLink } from "@/lib/server";
+import { fulfillCheckout } from "@/lib/onboarding";
 import { supabaseAdmin } from "@/lib/supabase";
 
 export const metadata = { title: `Welcome | ${site.brandName}`, robots: { index: false } };
@@ -11,20 +11,26 @@ export const dynamic = "force-dynamic";
 /** Stripe sends the client here after payment: we log them in and open their brief. */
 export default async function Welcome({ searchParams }: { searchParams: { session_id?: string } }) {
   if (!searchParams.session_id) redirect("/");
-  const session = await stripe().checkout.sessions.retrieve(searchParams.session_id);
-  if (session.payment_status !== "paid") {
+  const result = await fulfillCheckout(searchParams.session_id).catch((e) => {
+    console.error("[welcome] fulfillment failed", (e as Error).message);
+    return null;
+  });
+  if (!result || !result.ok) {
+    const pending = result && result.reason === "unpaid";
     return (
       <Shell>
         <Card>
-          <h1 className="text-[32px] font-medium tracking-tightest">Payment pending</h1>
-          <p className="mt-3 text-muted">We’re waiting for confirmation from your bank. You’ll receive an email as soon as it’s done.</p>
+          <h1 className="text-[32px] font-medium tracking-tightest">{pending ? "Payment pending" : "We’re checking your order"}</h1>
+          <p className="mt-3 text-muted">
+            {pending
+              ? "We’re waiting for confirmation from your bank. You’ll receive an email as soon as it’s done."
+              : `We couldn’t confirm your order automatically. Don’t worry: if your payment went through, you’ll receive a confirmation email shortly. Otherwise, contact us at ${site.contactEmail}.`}
+          </p>
         </Card>
       </Shell>
     );
   }
-
-  const order = await handlePaidSession(session);
-  if (!order) redirect("/");
+  const order = result.order;
 
   // one-time automatic login right after payment
   if (!order.welcome_used) {
