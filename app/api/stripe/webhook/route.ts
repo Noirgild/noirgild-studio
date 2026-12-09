@@ -11,17 +11,27 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const sig = req.headers.get("stripe-signature");
   const secret = env("STRIPE_WEBHOOK_SECRET");
-  if (!sig || !secret) return NextResponse.json({ error: "Webhook not configured" }, { status: 400 });
+  if (!secret) {
+    console.error("[stripe webhook] STRIPE_WEBHOOK_SECRET is missing in this environment");
+    return NextResponse.json({ error: "Webhook not configured" }, { status: 400 });
+  }
+  if (!sig) return NextResponse.json({ error: "Missing Stripe signature" }, { status: 400 });
 
   let event: Stripe.Event;
   try {
     event = stripe().webhooks.constructEvent(await req.text(), sig, secret);
   } catch (e) {
+    console.error("[stripe webhook] signature check failed (check that STRIPE_WEBHOOK_SECRET matches this endpoint):", (e as Error).message);
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
-    await handlePaidSession(event.data.object as Stripe.Checkout.Session);
+    try {
+      await handlePaidSession(event.data.object as Stripe.Checkout.Session);
+    } catch (e) {
+      console.error("[stripe webhook] order processing failed:", event.id, (e as Error).message);
+      return NextResponse.json({ error: "Processing failed" }, { status: 500 });
+    }
   }
   return NextResponse.json({ received: true });
 }
