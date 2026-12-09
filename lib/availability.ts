@@ -6,7 +6,7 @@ const TZ = site.businessDays.timeZone;
 /**
  * Estimated first-concepts date: start + N business days (Monday to Friday), in the studio time zone.
  * A brief received on a weekend starts counting on the next business day.
- * Public holidays are not taken into account.
+ * Days listed in site.businessDays.holidays are skipped.
  */
 export function firstConceptsDate(start = new Date(), packageId?: string) {
   const days = site.packages.find((p) => p.id === packageId)?.deliveryDays ?? site.deliveryDays;
@@ -17,7 +17,8 @@ export function firstConceptsDate(start = new Date(), packageId?: string) {
   while (added < days) {
     d.setUTCDate(d.getUTCDate() + 1);
     const wd = d.getUTCDay();
-    if (wd !== 0 && wd !== 6) added++;
+    const iso = d.toISOString().slice(0, 10);
+    if (wd !== 0 && wd !== 6 && !site.businessDays.holidays.includes(iso)) added++;
   }
   const weekday = d.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
   const md = d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });

@@ -249,7 +249,13 @@ export const site = {
   ] as { label: string; values: (string | boolean)[] }[],
 
   // Working days (used for "business days" estimates). Time zone used for dates shown to clients.
-  businessDays: { label: "Monday through Friday", timeZone: "America/New_York" },
+  businessDays: {
+    label: "Monday through Friday",
+    // Time zone used to count business days and show estimated dates. TO CONFIRM: "America/New_York" or "Europe/Paris".
+    timeZone: "America/New_York",
+    // Days off that do not count as business days, format "YYYY-MM-DD". Empty until you decide which holidays apply.
+    holidays: [] as string[],
+  },
   weekendNote: "Noirgild operates Monday through Friday. Orders received during weekends are processed starting on the next business day.",
   timelineNote: "First concepts within 3 business days of payment confirmation and receipt of your completed brief.",
   // Included with every package (shown under the comparison table and in the FAQ)

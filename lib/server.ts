@@ -30,7 +30,17 @@ export const requestUrl = siteUrl;
 /* ---------------- Stripe ---------------- */
 export function stripe() {
   if (!process.env.STRIPE_SECRET_KEY) throw new Error("STRIPE_SECRET_KEY is missing");
-  return new Stripe(env("STRIPE_SECRET_KEY"));
+  const key = env("STRIPE_SECRET_KEY");
+  // Safety: a live key may only run on the production deployment. Previews and local tests must use test keys.
+  if (stripeIsLive() && process.env.VERCEL_ENV !== "production") {
+    throw new Error("A live Stripe key (sk_live_) is not allowed outside production. Use a test key (sk_test_) here.");
+  }
+  return new Stripe(key);
+}
+
+/** true when the configured secret key is a live (real money) key. */
+export function stripeIsLive() {
+  return env("STRIPE_SECRET_KEY").startsWith("sk_live_") || env("STRIPE_SECRET_KEY").startsWith("rk_live_");
 }
 
 /* ---------------- Orders ---------------- */

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
-import { stripe } from "@/lib/server";
+import { stripe, stripeIsLive } from "@/lib/server";
 import { handlePaidSession } from "@/lib/onboarding";
 import { env } from "@/lib/supabase";
 
@@ -23,6 +23,12 @@ export async function POST(req: Request) {
   } catch (e) {
     console.error("[stripe webhook] signature check failed (check that STRIPE_WEBHOOK_SECRET matches this endpoint):", (e as Error).message);
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
+
+  // Test events and live events must never be mixed: ignore an event from the other mode.
+  if (event.livemode !== stripeIsLive()) {
+    console.error("[stripe webhook] ignored event from the other Stripe mode:", event.id, event.livemode ? "live" : "test");
+    return NextResponse.json({ received: true, ignored: "mode mismatch" });
   }
 
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
