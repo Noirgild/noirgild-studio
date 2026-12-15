@@ -5,7 +5,7 @@ Objectif : tester des commandes fictives sans jamais toucher aux données, clés
 | Élément | Production (inchangée) | Test local (nouveau) |
 |---|---|---|
 | Base de données | Supabase « noirgild-studio » | Supabase « noirgild-test » (2e projet gratuit) |
-| Stripe | Environnement de test actuel + webhook sophisticated-triumph | Bac à sable Stripe « noirgild-local », sans webhook |
+| Stripe | Environnement de test actuel + webhook sophisticated-triumph | Même environnement de test ; paiements étiquetés site_env=local ; webhook désactivé pendant les tests |
 | Webhook | https://noirgild-studio.vercel.app/api/stripe/webhook | rejoué en local par scripts/replay-stripe-event.js |
 | E-mails | Resend, clé actuelle | Resend, clé séparée « noirgild-local » |
 | Site | Vercel | Votre ordinateur, http://localhost:3000 |
@@ -26,11 +26,29 @@ Objectif : tester des commandes fictives sans jamais toucher aux données, clés
    Garde-fou : si une clé secrète est mise par erreur dans une variable NEXT_PUBLIC_, le site refuse de démarrer.
 Aucune donnée ni aucun utilisateur de production n'est copié.
 
-## Étape 2 — Stripe : bac à sable « noirgild-local »
-1. Stripe > sélecteur de compte (en haut à gauche) > Basculer vers un bac à sable > Créer un bac à sable.
-2. Nom : noirgild-local. Ne créer AUCUN webhook dans ce bac à sable.
-3. Clés API > copier la clé secrète sk_test_ dans .env.local.
-Effet : les paiements de test locaux restent dans ce bac à sable et ne sont jamais envoyés au webhook de production.
+## Étape 2 — Stripe : environnement de test existant (bac à sable indisponible)
+Les bacs à sable Stripe exigent un compte activé en production : on ne l'active PAS.
+On réutilise l'environnement de test actuel, avec 3 protections :
+
+1. Étiquette d'origine (code) : chaque paiement porte metadata.site_env = "local" (ordinateur),
+   "preview" ou "production" (Vercel). Chaque copie du site ignore les paiements des autres
+   (réponse 200 au webhook, donc aucun renvoi). Actif dès que ce code est publié.
+2. Le site EN LIGNE tourne encore l'ancien code (sans étiquette). Pendant les tests locaux,
+   désactiver temporairement le webhook « sophisticated-triumph » (sans le supprimer) :
+   Workbench > Webhooks > sophisticated-triumph > menu ⋯ > Désactiver.
+   - Avant : onglet « Livraisons d'événements » : vérifier qu'aucune livraison n'est « En attente ».
+   - Pendant : les événements créés ne sont envoyés à aucune adresse.
+   - Après : ⋯ > Activer. Les événements créés pendant la désactivation ne sont pas renvoyés
+     automatiquement (Stripe annule les nouvelles tentatives d'un événement si la destination est
+     désactivée au moment du renvoi). Ne JAMAIS cliquer « Renvoyer » sur un événement de test local.
+   - Si une livraison était « En attente » au moment de la désactivation et que le webhook est
+     réactivé avant l'heure prévue du renvoi, ce renvoi aura lieu : attendre quelques heures
+     (en test, 3 tentatives sur quelques heures) ou vérifier l'onglet avant de réactiver.
+3. Le script scripts/replay-stripe-event.js ne rejoue que les paiements site_env = "local"
+   et refuse les autres.
+
+Clé : la clé secrète sk_test_ de l'environnement de test (déjà dans le bloc-notes) va dans
+.env.local (STRIPE_SECRET_KEY). Le site refuse toute clé sk_live_ hors production.
 
 ## Étape 3 — Resend : clé de test séparée
 API keys > Create API Key > nom « noirgild-local » > Full access > copier la clé re_ dans .env.local.
@@ -51,7 +69,7 @@ Sans domaine vérifié, Resend n'envoie qu'à l'adresse du compte : aucun e-mail
    lancer node scripts/replay-stripe-event.js > la commande apparaît, un seul e-mail.
 5. Événement répété : node scripts/replay-stripe-event.js à nouveau > toujours une seule commande, un seul e-mail.
 6. Signature invalide : incluse dans le script (réponse 400 attendue).
-Vérifier après chaque test : Supabase noirgild-test > Table editor > orders ; boîte Gmail ; Stripe noirgild-local > Transactions.
+Vérifier après chaque test : Supabase noirgild-test > Table editor > orders ; boîte Gmail ; Stripe (environnement de test) > Transactions > métadonnée site_env = local.
 
 ## Avant la mise en production (avec accord)
 - Exécuter supabase/migrations/2026-12-09-fulfillment.sql sur la base de production AVANT de publier le nouveau code.

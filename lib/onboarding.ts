@@ -1,12 +1,12 @@
 import "server-only";
 import type Stripe from "stripe";
 import { site, getPackage } from "@/config/site";
-import { stripe, stripeIsLive, upsertOrderFromSession, loginLink, sendEmail, notifyAdmins, orderRef, packageLabel, type Order } from "@/lib/server";
+import { stripe, stripeIsLive, siteEnv, upsertOrderFromSession, loginLink, sendEmail, notifyAdmins, orderRef, packageLabel, type Order } from "@/lib/server";
 import { supabaseAdmin } from "@/lib/supabase";
 
 export type FulfillResult =
   | { ok: true; order: Order; created: boolean }
-  | { ok: false; reason: "unpaid" | "invalid"; detail: string };
+  | { ok: false; reason: "unpaid" | "invalid" | "other_site"; detail: string };
 
 /**
  * Single, safe order validation used by BOTH the Stripe webhook and the page the client returns to.
@@ -23,6 +23,13 @@ export async function fulfillCheckout(sessionId: string): Promise<FulfillResult>
     return { ok: false, reason: "invalid", detail };
   };
 
+  // 0. created by THIS copy of the site (local / preview / production share one Stripe test environment).
+  //    Sessions created before this tag existed have no site_env and are accepted.
+  const origin = session.metadata?.site_env;
+  if (origin && origin !== siteEnv()) {
+    console.warn("[fulfillment] ignored: session created by", origin, "— this site is", siteEnv(), sessionId);
+    return { ok: false, reason: "other_site", detail: `created by ${origin}` };
+  }
   // 1. same Stripe environment as this site (test session on a test site, live on live)
   if (session.livemode !== stripeIsLive()) return bad(`mode mismatch (session ${session.livemode ? "live" : "test"})`);
   // 2. one-time payment, actually paid

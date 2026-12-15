@@ -38,6 +38,15 @@ export function stripe() {
   return new Stripe(key);
 }
 
+/**
+ * Which copy of the site is running: "production" / "preview" (Vercel) or "local" (your computer).
+ * Written on every Checkout Session (metadata.site_env) so each copy only fulfills its own payments,
+ * even though they share the same Stripe test environment.
+ */
+export function siteEnv() {
+  return env("VERCEL_ENV") || "local";
+}
+
 /** true when the configured secret key is a live (real money) key. */
 export function stripeIsLive() {
   return env("STRIPE_SECRET_KEY").startsWith("sk_live_") || env("STRIPE_SECRET_KEY").startsWith("rk_live_");

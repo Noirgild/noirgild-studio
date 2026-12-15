@@ -35,11 +35,15 @@ async function send(payload, sig) {
   let sessionId = process.argv[2];
   if (!sessionId) {
     const list = await stripe.checkout.sessions.list({ limit: 10 });
-    const paid = list.data.find((s) => s.payment_status === "paid");
-    if (!paid) throw new Error("No paid test checkout found. Make a test payment first (card 4242 4242 4242 4242).");
+    // only payments made on YOUR LOCAL site (metadata.site_env = "local"), never those of the online site
+    const paid = list.data.find((s) => s.payment_status === "paid" && s.metadata?.site_env === "local");
+    if (!paid) throw new Error("No paid LOCAL test checkout found. Make a test payment on http://localhost:3000 first (card 4242 4242 4242 4242).");
     sessionId = paid.id;
   }
   const session = await stripe.checkout.sessions.retrieve(sessionId);
+  if (session.metadata?.site_env !== "local") {
+    throw new Error(`Session ${session.id} was not created by your local site (site_env=${session.metadata?.site_env || "none"}). Refusing to replay it.`);
+  }
   console.log(`Session ${session.id} · ${session.metadata?.package_id} · ${session.amount_total / 100} ${session.currency} · ${session.payment_status} · ${session.livemode ? "LIVE" : "test"}`);
 
   const event = JSON.stringify({ id: "evt_local_replay_" + Date.now(), object: "event", livemode: false, type: "checkout.session.completed", data: { object: session } });
