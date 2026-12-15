@@ -46,8 +46,12 @@ export const site = {
     instagram: "https://www.instagram.com/noirgildstudio/",
     tiktok: "https://www.tiktok.com/@noirgildstudio",
   },
-  legalName: "[Your company name]", // your company name, shown in the footer and legal pages
-  legalAddress: "[Your company address]",
+  /* ---------- Legal (TO COMPLETE before the commercial launch, see docs/AVANT-LANCEMENT.md) ----------
+     Leave "" (or a "[...]" placeholder) until the company is registered: the footer and emails then show
+     only the brand name and hide the address. Never put invented information here. */
+  legalName: "[Your company name]", // registered company name (e.g. the legal entity or sole trader name)
+  legalAddress: "[Your company address]", // registered address
+  legalId: "", // registration number (e.g. SIRET / RCS), shown once available
 
   /* ---------- SEO ---------- */
   seo: {
@@ -284,6 +288,17 @@ export const site = {
 
 export function getPackage(id: string): Package | undefined {
   return site.packages.find((p) => p.id === id);
+}
+
+/** A legal field is "set" only when it is filled in and is not a "[...]" placeholder. */
+export function legalValue(value: string | undefined) {
+  const v = (value || "").trim();
+  return v && !/^\[.*\]$/.test(v) ? v : "";
+}
+
+/** Name shown in the footer and emails: the registered company name once set, otherwise the brand name. */
+export function displayLegalName() {
+  return legalValue(site.legalName) || site.brandName;
 }
 
 export function formatUsd(n: number) {

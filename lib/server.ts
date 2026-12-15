@@ -2,7 +2,7 @@ import "server-only";
 import { headers } from "next/headers";
 import Stripe from "stripe";
 import { Resend } from "resend";
-import { site, getPackage } from "@/config/site";
+import { site, getPackage, displayLegalName } from "@/config/site";
 import { hasSupabase, supabaseAdmin, env } from "@/lib/supabase";
 
 /* ---------------- URLs ---------------- */
@@ -172,7 +172,7 @@ function emailLayout(title: string, body: string, cta?: { label: string; url: st
           : ""
       }
     </div>
-    <p style="font-size:12px;color:#8a8d92;margin-top:24px">${site.legalName} · ${site.contactEmail}</p>
+    <p style="font-size:12px;color:#8a8d92;margin-top:24px">${displayLegalName()} · ${site.contactEmail}</p>
   </div></body></html>`;
 }
 

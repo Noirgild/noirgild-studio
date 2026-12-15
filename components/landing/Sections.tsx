@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { siInstagram, siTiktok } from "simple-icons";
-import { site, formatUsd } from "@/config/site";
+import { site, formatUsd, legalValue, displayLegalName } from "@/config/site";
 import { Check, DarkButton, Eyebrow, SectionTitle, Shield, BrandLogo } from "@/components/ui";
 
 const fromPrice = formatUsd(Math.min(...site.packages.map((p) => p.priceUsd)));
@@ -481,9 +481,9 @@ export function Footer() {
       </div>
       <div className="mx-auto mt-14 flex max-w-[1400px] flex-col justify-between gap-2 border-t border-line px-5 pt-6 text-[14px] text-muted md:flex-row md:px-10">
         <p>
-          © {year} {site.legalName}. All rights reserved.
+          © {year} {displayLegalName()}. All rights reserved.
         </p>
-        <p>{site.legalAddress}</p>
+        {legalValue(site.legalAddress) && <p>{legalValue(site.legalAddress)}</p>}
       </div>
     </footer>
   );

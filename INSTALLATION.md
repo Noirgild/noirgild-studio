@@ -129,7 +129,7 @@ Si tout fonctionne : ton site est prêt.
 1. **Vercel Pro (20 $/mois)** : le plan gratuit de Vercel est réservé aux projets non commerciaux. Avant ta première vraie vente : Vercel → **Settings** → **Billing** → passe au plan **Pro**.
 2. **Nom de domaine et e-mails** (≈ 12 $/an) : suis **[docs/DOMAINE.md](./docs/DOMAINE.md)** (ou dis à Claude : « Guide-moi pour mon nom de domaine avec docs/DOMAINE.md ») : acheter le domaine (dans Vercel ou chez Hostinger, Namecheap…), le connecter au site, envoyer tes e-mails depuis `hello@tondomaine.com` à **tous** tes clients, et recevoir les réponses dans ta boîte Gmail.
 3. **Stripe en réel** : active ton compte (infos de ta société), quitte le mode test, copie la clé `sk_live_…` et remplace `STRIPE_SECRET_KEY` dans Vercel. Recrée le webhook (étape 6) en mode réel et remplace `STRIPE_WEBHOOK_SECRET` par le nouveau `whsec_…`.
-4. **Pages légales** : complète `legalName` et `legalAddress` dans `config/site.ts` et fais relire Terms, Privacy et Refund policy.
+4. **Pages légales** : complète `legalName`, `legalAddress` et `legalId` dans `config/site.ts` (informations réelles uniquement, voir docs/AVANT-LANCEMENT.md) et fais relire Terms, Privacy et Refund policy.
 5. **Redeploy**, puis refais une commande avec une vraie carte et rembourse-la depuis Stripe pour vérifier.
 
 ---

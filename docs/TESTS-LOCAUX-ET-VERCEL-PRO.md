@@ -38,7 +38,7 @@ Check-list le jour J :
 4. Stripe en mode réel : nouvelles clés `sk_live_`, nouvel endpoint webhook sur le domaine final,
    nouveau `STRIPE_WEBHOOK_SECRET`, puis Redeploy.
 5. Resend : vérifier le domaine, définir `EMAIL_FROM`.
-6. Pages légales : raison sociale, adresse, SIRET.
+6. Pages légales : voir docs/AVANT-LANCEMENT.md (informations juridiques obligatoires, bloquant).
 7. Commande test réelle de faible montant puis remboursement (avec accord).
 
 Ce qui ne nécessite PAS Pro : le domaine personnalisé, HTTPS, les prévisualisations, le bypass pour automatisation,
