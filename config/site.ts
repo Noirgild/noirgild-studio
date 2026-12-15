@@ -41,6 +41,11 @@ export const site = {
   brandName: "Noirgild Studio",
   domain: "", // add your domain here once you buy it (e.g. "noirgildstudio.com"),
   contactEmail: "hello.noirgildstudio@gmail.com",
+  /** Official social accounts (shown in the footer). Leave a link empty ("") to hide its icon. */
+  socials: {
+    instagram: "https://www.instagram.com/noirgildstudio/",
+    tiktok: "https://www.tiktok.com/@noirgildstudio",
+  },
   legalName: "[Your company name]", // your company name, shown in the footer and legal pages
   legalAddress: "[Your company address]",
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { siInstagram, siTiktok } from "simple-icons";
 import { site, formatUsd } from "@/config/site";
 import { Check, DarkButton, Eyebrow, SectionTitle, Shield, BrandLogo } from "@/components/ui";
 
@@ -450,6 +451,7 @@ export function Footer() {
         <div>
           <BrandLogo />
           <p className="mt-4 max-w-xs text-[16px] text-muted">Professional logo design and brand identity for ambitious businesses.</p>
+          <SocialLinks />
         </div>
         <FooterCol
           title="Explore"
@@ -484,6 +486,34 @@ export function Footer() {
         <p>{site.legalAddress}</p>
       </div>
     </footer>
+  );
+}
+
+function SocialLinks() {
+  const items = [
+    { name: "Instagram", url: site.socials.instagram, icon: siInstagram },
+    { name: "TikTok", url: site.socials.tiktok, icon: siTiktok },
+  ].filter((i) => i.url);
+  if (!items.length) return null;
+  return (
+    <ul className="mt-6 flex items-center gap-3" aria-label="Follow us">
+      {items.map((i) => (
+        <li key={i.name}>
+          <a
+            href={i.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${site.brandName} on ${i.name} (opens in a new tab)`}
+            title={`${i.name} · @noirgildstudio`}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink transition hover:bg-ink hover:text-line focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px] fill-current">
+              <path d={i.icon.path} />
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
