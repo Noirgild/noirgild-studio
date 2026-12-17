@@ -40,6 +40,8 @@ Faire relire Terms, Privacy, Refund policy et Mentions légales par un professio
 6. Domaine `noirgildstudio.com` relié ; domaine vérifié dans Resend ; `EMAIL_FROM` défini.
 7. Commande test complète réussie (Essential, Signature, Elite, carte refusée, navigateur fermé, événement répété).
 8. Double authentification activée (GitHub, Vercel, Supabase, Stripe, Resend, Gmail).
+9. Mise à jour de sécurité des dépendances (branche securite-dependances : Next 16, sharp 0.35.6…) testée puis publiée (avec accord). La production actuelle (Next 14.2.35) n'a plus de correctifs.
+10. Après les tests en prévisualisation : secret « Protection Bypass for Automation » révoqué, variables de la branche de test supprimées.
 
 ## 3. Contenu
 

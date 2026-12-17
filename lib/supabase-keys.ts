@@ -34,9 +34,21 @@ export function looksLikeSecretKey(value: string) {
   return false;
 }
 
+/**
+ * Test isolation: outside production (Vercel preview, your computer) ONLY the new-format keys
+ * NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY / SUPABASE_SECRET_KEY are read. The production project still uses
+ * the legacy names (anon / service_role), so a preview that inherits production variables can never
+ * reach the production database. NEXT_PUBLIC_VERCEL_ENV is inlined at build time, so this also works in the browser.
+ * TODO when production moves to the new keys: keep production on its own values and re-check this rule.
+ */
+function legacyAllowed() {
+  const vercelEnv = process.env.VERCEL_ENV || process.env.NEXT_PUBLIC_VERCEL_ENV || "";
+  return vercelEnv === "production";
+}
+
 /** Public key (browser + server). Refuses a secret key, which would otherwise be exposed in the browser. */
 export function supabasePublicKey() {
-  const key = strip(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const key = strip(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || (legacyAllowed() ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY : ""));
   if (key && looksLikeSecretKey(key)) {
     throw new Error("Supabase: a SECRET key was put in a NEXT_PUBLIC_ variable. Use the publishable (or anon) key there.");
   }
@@ -45,7 +57,10 @@ export function supabasePublicKey() {
 
 /** Secret key (server only). */
 export function supabaseSecretKey() {
-  const key = strip(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const key = strip(process.env.SUPABASE_SECRET_KEY || (legacyAllowed() ? process.env.SUPABASE_SERVICE_ROLE_KEY : ""));
+  if (!legacyAllowed() && key && !key.startsWith("sb_secret_")) {
+    throw new Error("Supabase (test copy): SUPABASE_SECRET_KEY must be the sb_secret_ key of the TEST project.");
+  }
   if (key.startsWith("sb_publishable_")) {
     throw new Error("Supabase: the publishable key was put in SUPABASE_SECRET_KEY. Use the secret key (sb_secret_...) there.");
   }
@@ -53,9 +68,9 @@ export function supabaseSecretKey() {
 }
 
 export function hasSupabasePublic() {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY));
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || (legacyAllowed() && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)));
 }
 
 export function hasSupabaseSecret() {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY));
+  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && (process.env.SUPABASE_SECRET_KEY || (legacyAllowed() && process.env.SUPABASE_SERVICE_ROLE_KEY)));
 }

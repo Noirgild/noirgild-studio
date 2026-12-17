@@ -24,11 +24,12 @@ export async function fulfillCheckout(sessionId: string): Promise<FulfillResult>
   };
 
   // 0. created by THIS copy of the site (local / preview / production share one Stripe test environment).
-  //    Sessions created before this tag existed have no site_env and are accepted.
+  //    Production also accepts sessions without a tag (created by the older production code).
+  //    Local and preview copies accept ONLY their own tagged sessions, so they can never pick up a production payment.
   const origin = session.metadata?.site_env;
-  if (origin && origin !== siteEnv()) {
+  if ((origin && origin !== siteEnv()) || (!origin && siteEnv() !== "production")) {
     console.warn("[fulfillment] ignored: session created by", origin, "— this site is", siteEnv(), sessionId);
-    return { ok: false, reason: "other_site", detail: `created by ${origin}` };
+    return { ok: false, reason: "other_site", detail: `created by ${origin || "an untagged (production) checkout"}` };
   }
   // 1. same Stripe environment as this site (test session on a test site, live on live)
   if (session.livemode !== stripeIsLive()) return bad(`mode mismatch (session ${session.livemode ? "live" : "test"})`);
