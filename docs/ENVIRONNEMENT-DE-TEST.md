@@ -57,9 +57,13 @@ Sans domaine vérifié, Resend n'envoie qu'à l'adresse du compte : aucun e-mail
 ## Étape 4 — Le site sur votre ordinateur
 1. Installer Node.js LTS (nodejs.org) et Git (git-scm.com), versions officielles signées.
 2. Dans un dossier : git clone https://github.com/Noirgild/noirgild-studio.git puis cd noirgild-studio
-   puis git checkout preview-offres puis npm install
+   puis git checkout securite-dependances puis npm.cmd ci
 3. Copier .env.local.example en .env.local et remplir avec les clés des étapes 1 à 3.
-4. npm run dev puis ouvrir http://localhost:3000
+4. Windows avec Contrôle intelligent des applications : npm.cmd run dev:windows puis ouvrir http://localhost:3000
+   (moteur WebAssembly de Next.js, aucun module natif bloqué ; ne rien désactiver dans Windows).
+   Les aperçus en filigrane (sharp, module natif) affichent « Preview unavailable on this computer » en local :
+   c'est attendu, le reste du site fonctionne.
+   Avant le premier lancement : renseigner PRODUCTION_SUPABASE_REF et TEST_SUPABASE_REF dans lib/isolation.ts.
 
 ## Étape 5 — Tests (dans cet ordre)
 1. Essential 149 $ : commande avec la carte 4242 4242 4242 4242, 12/34, 123, 10001.

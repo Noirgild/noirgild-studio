@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import sharp from "sharp";
 import opentype from "opentype.js";
 import { site } from "@/config/site";
 import { INTER_BOLD_BASE64 } from "@/lib/watermark-font";
@@ -57,6 +56,17 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
 
   const { data, error } = await supabaseAdmin().storage.from(STORAGE_BUCKET).download(ctx.file.storage_path);
   if (error || !data) return new NextResponse("File unavailable", { status: 404 });
+
+  // sharp is loaded on demand: on a computer where Windows blocks its native module,
+  // only the watermarked preview is unavailable (placeholder below), the rest of the site works.
+  let sharp: (typeof import("sharp"))["default"];
+  try {
+    sharp = (await import("sharp")).default;
+  } catch (e) {
+    console.error("[preview] image engine unavailable on this machine:", (e as Error).message.slice(0, 120));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#F1F1EE"/><text x="400" y="300" text-anchor="middle" font-family="Arial" font-size="24" fill="#5F6368">Preview unavailable on this computer</text></svg>`;
+    return new NextResponse(svg, { headers: { "Content-Type": "image/svg+xml", "Cache-Control": "no-store" } });
+  }
 
   try {
     const input = Buffer.from(await data.arrayBuffer());

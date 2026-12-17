@@ -91,3 +91,10 @@ tous les événements du compte de test et placerait le secret dans Stripe ; à 
 1. Révoquer le secret Protection Bypass for Automation.
 2. Supprimer les variables limitées à la branche securite-dependances (avec accord).
 3. Webhook sophisticated-triumph : vérifier « Livraisons d'événements » (rien en attente), puis réactiver si souhaité.
+
+## Mise à jour du 18/12/2026 : tests locaux possibles, prévisualisation en attente
+Le moteur natif bloqué par Windows est remplacé en local par la version WebAssembly officielle de Next.js
+(@next/swc-wasm-nodejs 16.5.3, même version que Next). Commandes : npm.cmd run dev:windows / npm.cmd run build:windows.
+Vercel continue d'utiliser npm run build (moteur natif, Linux), inchangé.
+Les tests se font donc en local (gratuit, sans Vercel) ; cette procédure de prévisualisation reste une solution
+de repli, à n'utiliser qu'après vérification de la conformité Hobby.
