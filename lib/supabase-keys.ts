@@ -10,13 +10,16 @@
  * This file contains no secret and is safe to import in browser components.
  * NEXT_PUBLIC_* variables are written literally so Next.js can inline them in the browser bundle.
  */
+import { assertTestSupabaseUrl, isProductionDeployment } from "@/lib/isolation";
 
 function strip(value: string | undefined) {
   return (value || "").replace(/[\s​-‍﻿]/g, "");
 }
 
 export function supabaseUrl() {
-  return strip(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const url = strip(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  assertTestSupabaseUrl(url); // test copies: noirgild-test only, production database refused
+  return url;
 }
 
 /** True when a value is a server-only key (sb_secret_ or a legacy service_role JWT). */
@@ -42,8 +45,7 @@ export function looksLikeSecretKey(value: string) {
  * TODO when production moves to the new keys: keep production on its own values and re-check this rule.
  */
 function legacyAllowed() {
-  const vercelEnv = process.env.VERCEL_ENV || process.env.NEXT_PUBLIC_VERCEL_ENV || "";
-  return vercelEnv === "production";
+  return isProductionDeployment();
 }
 
 /** Public key (browser + server). Refuses a secret key, which would otherwise be exposed in the browser. */

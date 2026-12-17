@@ -26,10 +26,12 @@ const env = Object.fromEntries(
 const key = env.STRIPE_SECRET_KEY || "";
 const secret = env.STRIPE_WEBHOOK_SECRET || "";
 if (!key.startsWith("sk_test_")) throw new Error("Use a TEST key (sk_test_) in .env.local. Live keys are refused.");
-if (!secret) throw new Error("Add STRIPE_WEBHOOK_SECRET=whsec_local_noirgild to .env.local and restart npm run dev.");
+if (!secret) throw new Error("Add STRIPE_WEBHOOK_SECRET (simulation secret) to .env.local.");
+if (!/^whsec_(preview|local)_/.test(secret)) throw new Error("STRIPE_WEBHOOK_SECRET must be a SIMULATION secret (whsec_preview_... or whsec_local_...), never the real Stripe secret.");
 const stripe = new Stripe(key);
 const base = (env.TARGET_URL || env.LOCAL_URL || "http://localhost:3000").replace(/\/$/, "");
 const target = base.startsWith("http://localhost") ? "local" : "preview";
+if (/x-vercel-protection-bypass/i.test(base)) throw new Error("Never put the bypass secret in a URL. Keep it only in VERCEL_AUTOMATION_BYPASS_SECRET (sent as an HTTP header).");
 if (target === "preview") {
   if (!/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(base)) throw new Error("TARGET_URL must be the https://....vercel.app address of the PREVIEW (never the production domain).");
   if (/^https:\/\/noirgild-studio\.vercel\.app$/.test(base)) throw new Error("This is the PRODUCTION address. Use the preview address of the branch.");

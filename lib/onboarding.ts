@@ -55,20 +55,29 @@ export async function fulfillCheckout(sessionId: string): Promise<FulfillResult>
 
   // 5. send the emails once: claim the "confirmation sent" flag atomically
   if (await claimConfirmation(order.id, created)) {
+    // Exactly one caller gets here per order. If an email fails, the claim is released and an error is thrown,
+    // so the webhook answers 500 and the next delivery retries. Resend idempotency keys make sure an email
+    // that already went out is not sent a second time.
     const link = await loginLink(order.email, `/account/orders/${order.id}`);
-    await sendEmail(
+    const customer = await sendEmail(
       order.email,
       `Order confirmed — let’s build your brand (#${orderRef(order.id)})`,
       "Your order is confirmed.",
       `Thank you for choosing ${site.brandName}. Your package: <strong>${packageLabel(order)}</strong>.<br><br>
        Next step: fill in your brief (about 5 minutes). Your payment is confirmed: your first concepts arrive within <strong>3 business days of receiving your completed brief</strong>. ${site.weekendNote}`,
-      { label: "Fill in my brief", url: link }
+      { label: "Fill in my brief", url: link },
+      { idempotencyKey: `order-confirmed-${order.id}` }
     );
-    await notifyAdmins(
+    const admin = await notifyAdmins(
       `New order #${orderRef(order.id)} — ${packageLabel(order)}`,
       `${order.email} paid $${(order.amount_cents / 100).toFixed(2)}${stripeIsLive() ? "" : " (TEST MODE)"}. Waiting for the brief.`,
-      order.id
+      order.id,
+      `admin-new-order-${order.id}`
     );
+    if (customer === "failed" || admin === "failed") {
+      await releaseConfirmation(order.id);
+      throw new Error(`confirmation email failed for order ${order.id}; will retry on next delivery`);
+    }
   }
   return { ok: true, order, created };
 }
@@ -87,6 +96,11 @@ async function claimConfirmation(orderId: string, created: boolean) {
     .select("id");
   if (error) return created;
   return (data?.length || 0) === 1;
+}
+
+/** Undo the claim so that a later delivery can retry the emails. */
+async function releaseConfirmation(orderId: string) {
+  await supabaseAdmin().from("orders").update({ confirmation_sent_at: null }).eq("id", orderId);
 }
 
 /** @deprecated kept for compatibility: use fulfillCheckout(session.id). */

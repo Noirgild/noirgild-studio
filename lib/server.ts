@@ -4,6 +4,7 @@ import Stripe from "stripe";
 import { Resend } from "resend";
 import { site, getPackage, displayLegalName } from "@/config/site";
 import { hasSupabase, supabaseAdmin, env } from "@/lib/supabase";
+import { emailAllowed, isProductionDeployment } from "@/lib/isolation";
 
 /* ---------------- URLs ---------------- */
 export async function siteUrl() {
@@ -18,7 +19,12 @@ export async function siteUrl() {
   } catch {
     // called outside a request
   }
-  // 2) fallback: NEXT_PUBLIC_SITE_URL (optional), then the address Vercel gives the site
+  // 2) fallback. Test copies never fall back to a production address: they use their own deployment URL.
+  if (!isProductionDeployment()) {
+    const own = process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
+    return own ? `https://${own}` : "http://localhost:3000";
+  }
+  // production: NEXT_PUBLIC_SITE_URL (optional), then the address Vercel gives the site
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   return "http://localhost:3000";
@@ -176,29 +182,56 @@ function emailLayout(title: string, body: string, cta?: { label: string; url: st
   </div></body></html>`;
 }
 
-export async function sendEmail(to: string, subject: string, title: string, body: string, cta?: { label: string; url: string }) {
+/**
+ * Sends one email. Returns "sent", "skipped" (not configured / not allowed on a test copy) or "failed".
+ * idempotencyKey: Resend refuses to send the same key twice within 24 h (protects against duplicates on retries).
+ */
+export async function sendEmail(
+  to: string,
+  subject: string,
+  title: string,
+  body: string,
+  cta?: { label: string; url: string },
+  opts?: { idempotencyKey?: string }
+): Promise<"sent" | "skipped" | "failed"> {
+  const masked = to.replace(/^(.).*(@.*)$/, "$1***$2");
+  if (!emailAllowed(to)) {
+    console.log(`[email skipped: test copy, recipient not allowed] to=${masked} subject=${subject}`);
+    return "skipped";
+  }
   if (!process.env.RESEND_API_KEY) {
-    console.log(`[email skipped: RESEND not configured] to=${to} subject=${subject}`);
-    return;
+    console.log(`[email skipped: RESEND not configured] to=${masked} subject=${subject}`);
+    return "skipped";
   }
   try {
-    const { error } = await new Resend(env("RESEND_API_KEY")).emails.send({
-      // Without a verified domain, Resend's test sender is used (emails only reach the Resend account's own address)
-      from: process.env.EMAIL_FROM || `${site.brandName} <onboarding@resend.dev>`,
-      to,
-      subject,
-      html: emailLayout(title, body, cta),
-    });
-    if (error) console.error("[email error]", to, subject, error);
+    const { error } = await new Resend(env("RESEND_API_KEY")).emails.send(
+      {
+        // Without a verified domain, Resend's test sender is used (emails only reach the Resend account's own address)
+        from: process.env.EMAIL_FROM || `${site.brandName} <onboarding@resend.dev>`,
+        to,
+        subject: isProductionDeployment() ? subject : `[TEST] ${subject}`,
+        html: emailLayout(title, body, cta),
+      },
+      opts?.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : undefined
+    );
+    if (!error) return "sent";
+    // same idempotency key already used: this email was already sent (or is being sent) -> not a duplicate
+    if (error.name === "invalid_idempotent_request" || error.name === "concurrent_idempotent_requests") return "sent";
+    console.error("[email error]", masked, subject, error.name);
+    return "failed";
   } catch (e) {
-    console.error("[email error]", e);
+    console.error("[email error]", masked, subject, (e as Error).message);
+    return "failed";
   }
 }
 
-export async function notifyAdmins(subject: string, body: string, orderId?: string) {
+export async function notifyAdmins(subject: string, body: string, orderId?: string, idempotencyKey?: string) {
   const admins = (process.env.ADMIN_EMAILS || "").split(",").map((e) => e.replace(/[\s\u200B-\u200D\uFEFF"']/g, "")).filter(Boolean) as string[];
   const cta = orderId ? { label: "Open order", url: `${await siteUrl()}/admin/orders/${orderId}` } : undefined;
-  await Promise.all(admins.map((a) => sendEmail(a, subject, subject, body, cta)));
+  const results = await Promise.all(
+    admins.map((a) => sendEmail(a, subject, subject, body, cta, idempotencyKey ? { idempotencyKey: `${idempotencyKey}-${a.toLowerCase()}` } : undefined))
+  );
+  return results.includes("failed") ? "failed" : "sent";
 }
 
 export function setupReady() {

@@ -1,3 +1,4 @@
+import { webhookSecretAllowed } from "@/lib/isolation";
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { stripe, stripeIsLive } from "@/lib/server";
@@ -11,6 +12,11 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const sig = req.headers.get("stripe-signature");
   const secret = env("STRIPE_WEBHOOK_SECRET");
+  if (secret && !webhookSecretAllowed(secret)) {
+    // test copy with an inherited production secret: refuse rather than accept real-looking events
+    console.error("[stripe webhook] test copy: STRIPE_WEBHOOK_SECRET must be a simulation secret (whsec_preview_ / whsec_local_)");
+    return NextResponse.json({ error: "Webhook not configured for this test copy" }, { status: 400 });
+  }
   if (!secret) {
     console.error("[stripe webhook] STRIPE_WEBHOOK_SECRET is missing in this environment");
     return NextResponse.json({ error: "Webhook not configured" }, { status: 400 });
