@@ -24,7 +24,8 @@ async function sendLink(formData: FormData) {
   redirect("/login?sent=1");
 }
 
-export default function Login({ searchParams }: { searchParams: { sent?: string; error?: string; next?: string } }) {
+export default async function Login(props: { searchParams: Promise<{ sent?: string; error?: string; next?: string }> }) {
+  const searchParams = await props.searchParams;
   return (
     <Shell>
       <div className="mx-auto max-w-[520px]">

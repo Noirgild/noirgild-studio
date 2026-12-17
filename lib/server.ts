@@ -6,10 +6,10 @@ import { site, getPackage, displayLegalName } from "@/config/site";
 import { hasSupabase, supabaseAdmin, env } from "@/lib/supabase";
 
 /* ---------------- URLs ---------------- */
-export function siteUrl() {
+export async function siteUrl() {
   // 1) the address the request arrived on (always right, even if the env variable is outdated)
   try {
-    const h = headers();
+    const h = await headers();
     const host = h.get("x-forwarded-host") || h.get("host");
     if (host) {
       const proto = h.get("x-forwarded-proto") || (host.startsWith("localhost") ? "http" : "https");
@@ -122,7 +122,7 @@ export async function loginLink(email: string, next: string) {
   const { data, error } = await supabaseAdmin().auth.admin.generateLink({ type: "magiclink", email });
   if (error || !data.properties?.hashed_token) throw new Error("Could not create login link: " + error?.message);
   const params = new URLSearchParams({ token_hash: data.properties.hashed_token, type: "magiclink", next });
-  return `${siteUrl()}/auth/confirm?${params.toString()}`;
+  return `${await siteUrl()}/auth/confirm?${params.toString()}`;
 }
 
 /** Creates the order from a paid Stripe Checkout session. Safe to call several times. */
@@ -197,7 +197,7 @@ export async function sendEmail(to: string, subject: string, title: string, body
 
 export async function notifyAdmins(subject: string, body: string, orderId?: string) {
   const admins = (process.env.ADMIN_EMAILS || "").split(",").map((e) => e.replace(/[\s\u200B-\u200D\uFEFF"']/g, "")).filter(Boolean) as string[];
-  const cta = orderId ? { label: "Open order", url: `${siteUrl()}/admin/orders/${orderId}` } : undefined;
+  const cta = orderId ? { label: "Open order", url: `${await siteUrl()}/admin/orders/${orderId}` } : undefined;
   await Promise.all(admins.map((a) => sendEmail(a, subject, subject, body, cta)));
 }
 

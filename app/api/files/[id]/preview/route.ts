@@ -50,8 +50,9 @@ function watermarkSvg(w: number, h: number, label: string) {
   </svg>`);
 }
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
-  const ctx = await loadFileForUser(params.id);
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params;
+  const ctx = await loadFileForUser(id);
   if (!ctx) return new NextResponse("Not found", { status: 404 });
 
   const { data, error } = await supabaseAdmin().storage.from(STORAGE_BUCKET).download(ctx.file.storage_path);

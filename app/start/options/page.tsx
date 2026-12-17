@@ -11,7 +11,7 @@ export const metadata = { title: `Choose your options | ${site.brandName}`, robo
 async function checkout(formData: FormData) {
   "use server";
   const pkg = getPackage(String(formData.get("pkg")));
-  const email = cookies().get("bs_email")?.value;
+  const email = (await cookies()).get("bs_email")?.value;
   if (!pkg) redirect("/#pricing");
   if (!email) redirect(`/start?pkg=${pkg.id}`);
   const upsell = formData.get("choice") === "upsell" && pkg.upsell.enabled;
@@ -33,15 +33,16 @@ async function checkout(formData: FormData) {
     ],
     allow_promotion_codes: true,
     metadata: { package_id: pkg.id, upsell: String(upsell), site_env: siteEnv() },
-    success_url: `${requestUrl()}/welcome?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${requestUrl()}/start/options?pkg=${pkg.id}`,
+    success_url: `${await requestUrl()}/welcome?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${await requestUrl()}/start/options?pkg=${pkg.id}`,
   });
   redirect(session.url!);
 }
 
-export default function Options({ searchParams }: { searchParams: { pkg?: string } }) {
+export default async function Options(props: { searchParams: Promise<{ pkg?: string }> }) {
+  const searchParams = await props.searchParams;
   const pkg = getPackage(searchParams.pkg || "premium") || site.packages[1];
-  const email = cookies().get("bs_email")?.value;
+  const email = (await cookies()).get("bs_email")?.value;
   if (!email) redirect(`/start?pkg=${pkg.id}`);
   const ready = Boolean(process.env.STRIPE_SECRET_KEY);
   const extra = pkg.upsell.priceUsd - pkg.priceUsd;

@@ -10,7 +10,8 @@ import { STATUS_LABEL, orderRef, packageLabel, type Order, type OrderStatus } fr
 export const metadata = { title: `Admin | ${site.brandName}`, robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function Admin({ searchParams }: { searchParams: { status?: string } }) {
+export default async function Admin(props: { searchParams: Promise<{ status?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await requireAdmin();
   let q = supabaseAdmin().from("orders").select("*").order("created_at", { ascending: false }).limit(200);
   if (searchParams.status) q = q.eq("status", searchParams.status);

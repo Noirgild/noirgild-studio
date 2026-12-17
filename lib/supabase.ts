@@ -26,8 +26,8 @@ export function supabaseAdmin() {
 }
 
 /** Client tied to the visitor's session (cookies). */
-export function supabaseServer() {
-  const store = cookies();
+export async function supabaseServer() {
+  const store = await cookies();
   return createServerClient(supabaseUrl(), supabasePublicKey(), {
     cookies: {
       getAll() {
@@ -46,7 +46,7 @@ export function supabaseServer() {
 
 export async function getUser() {
   if (!hasSupabase()) return null;
-  const { data } = await supabaseServer().auth.getUser();
+  const { data } = await (await supabaseServer()).auth.getUser();
   return data.user;
 }
 

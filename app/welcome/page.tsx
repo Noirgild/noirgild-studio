@@ -9,7 +9,8 @@ export const metadata = { title: `Welcome | ${site.brandName}`, robots: { index:
 export const dynamic = "force-dynamic";
 
 /** Stripe sends the client here after payment: we log them in and open their brief. */
-export default async function Welcome({ searchParams }: { searchParams: { session_id?: string } }) {
+export default async function Welcome(props: { searchParams: Promise<{ session_id?: string }> }) {
+  const searchParams = await props.searchParams;
   if (!searchParams.session_id) redirect("/");
   const result = await fulfillCheckout(searchParams.session_id).catch((e) => {
     console.error("[welcome] fulfillment failed", (e as Error).message);

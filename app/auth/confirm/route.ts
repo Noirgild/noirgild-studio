@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/account";
 
   if (tokenHash) {
-    const { error } = await supabaseServer().auth.verifyOtp({ type, token_hash: tokenHash });
+    const { error } = await (await supabaseServer()).auth.verifyOtp({ type, token_hash: tokenHash });
     if (!error) return NextResponse.redirect(`${origin}${next}`);
   }
   return NextResponse.redirect(`${origin}/login?error=expired`);

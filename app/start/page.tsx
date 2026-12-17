@@ -14,16 +14,17 @@ async function saveEmail(formData: FormData) {
   const email = String(formData.get("email") || "").trim().toLowerCase();
   const pkg = String(formData.get("pkg") || "premium");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect(`/start?pkg=${pkg}&error=email`);
-  cookies().set("bs_email", email, { httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 30, path: "/" });
+  (await cookies()).set("bs_email", email, { httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 30, path: "/" });
   if (hasSupabase()) {
     await supabaseAdmin().from("leads").insert({ email, package_id: pkg });
   }
   redirect(`/start/options?pkg=${pkg}`);
 }
 
-export default function Start({ searchParams }: { searchParams: { pkg?: string; error?: string } }) {
+export default async function Start(props: { searchParams: Promise<{ pkg?: string; error?: string }> }) {
+  const searchParams = await props.searchParams;
   const pkg = getPackage(searchParams.pkg || "premium") || site.packages[1];
-  const saved = cookies().get("bs_email")?.value || "";
+  const saved = (await cookies()).get("bs_email")?.value || "";
 
   return (
     <Shell right={<span className="text-muted">Step 1 of 3</span>}>

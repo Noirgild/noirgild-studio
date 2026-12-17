@@ -57,7 +57,9 @@ async function submitRevision(formData: FormData) {
 }
 
 /* ---------------- page ---------------- */
-export default async function OrderPage({ params, searchParams }: { params: { id: string }; searchParams: { error?: string } }) {
+export default async function OrderPage(props: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const { user, admin, order, files, revisions } = await loadOrder(params.id);
   const concepts = files.filter((f) => f.kind === "concept");
   const finals = files.filter((f) => f.kind === "final");

@@ -10,8 +10,9 @@ export const dynamic = "force-dynamic";
  * Downloads an original final file.
  * The client must tick the box: downloading ends the refund eligibility (date is recorded as proof).
  */
-export async function POST(req: Request, { params }: { params: { id: string } }) {
-  const ctx = await loadFileForUser(params.id);
+export async function POST(req: Request, props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params;
+  const ctx = await loadFileForUser(id);
   const origin = new URL(req.url).origin;
   if (!ctx) return NextResponse.redirect(`${origin}/account`, 303);
   const { file, order, user } = ctx;

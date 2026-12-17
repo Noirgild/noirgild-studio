@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { hasSupabasePublic, supabasePublicKey, supabaseUrl } from "@/lib/supabase-keys";
 
 /** Keeps the client's login session fresh on account and admin pages. */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!hasSupabasePublic()) return response;
 

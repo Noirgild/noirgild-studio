@@ -12,7 +12,8 @@ import { deleteFile, setStatus } from "@/app/admin/actions";
 export const metadata = { title: `Order | Admin | ${site.brandName}`, robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function AdminOrder({ params }: { params: { id: string } }) {
+export default async function AdminOrder(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = await requireAdmin();
   const { order, files, revisions } = await loadOrder(params.id);
   const limit = revisionLimit(order);
